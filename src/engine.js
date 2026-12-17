@@ -6,7 +6,7 @@ const MAX_PLAYERS = 12;
 const DEF = { mode: "trunfo", deck: "mundo", size: 32, tPick: 20, maxRounds: 40, codMode: "tudo", tClue: 120, tGuess: 120, rounds: 6, tWrite: 90, cats: ["jog", "bra", "clb", "cle", "sel", "est", "tec", "ter"] };
 const ATTRS = [["ovr", "Overall"], ["pot", "Potencial"], ["val", "Valor de mercado"], ["tit", "Títulos"], ["intl", "Títulos internacionais"], ["age", "Experiência"]];
 const ATTRS_S = [["ovr", "Overall"], ["pj", "Partidas oficiais"], ["g", "Gols"], ["a", "Assistências"], ["tit", "Títulos"], ["val", "Valor de mercado"], ["h", "Altura"]];
-const ATTRS_K = [["ovr", "Overall"], ["at", "Ataque"], ["df", "Defesa"], ["g", "Gols"], ["a", "Assistências"], ["pk", "Pênalti"]];
+const ATTRS_K = [["ovr", "Overall"], ["at", "Ataque"], ["df", "Defesa"], ["dec", "Decisivo"], ["pm", "Partidas"], ["g", "Gols"], ["h", "Altura"]];
 const DECKS = ["mundo", "brasileirao", "brasil", "promessas", "premier", "sul", "kings"];
 const SUL = ["Brasil", "Argentina", "Uruguai", "Colômbia", "Chile", "Paraguai", "Equador", "Perú", "Bolívia", "Venezuela"];
 const COD_MODES = ["tudo", "br", "mundo", "lendas", "resenha", "kings"];
@@ -38,7 +38,7 @@ function addPlayer(S, pid, name) {
 /* ================= SUPER TRUNFO ================= */
 function attrsOf(deck) { return deck === "kings" ? ATTRS_K : ATTRS; }
 function cardPool(deck) {
-  if (deck === "kings") return KINGS.map(k => { const tc = KINGS_TEAMS[k[1]] || ["#7b2cff", "#111"]; return { n: k[0], club: k[1], cid: 0, pos: k[2], ovr: k[3], at: k[4], df: k[5], g: k[6], a: k[7], pk: k[8], age: k[9], pe: k[10], h: k[11], tags: k[12], nat: k[13], kings: 1, ca: tc[0], cb: tc[1] }; });
+  if (deck === "kings") return KINGS.map(k => { const tc = KINGS_TEAMS[k[1]] || ["#7b2cff", "#111"]; return { n: k[0], club: k[1], cid: 0, pos: k[2], ovr: k[3], at: k[4], df: k[5], g: k[6], a: k[7], pk: k[8], age: k[9], pe: k[10], h: k[11], tags: k[12], nat: k[13], dec: k[14] || k[3], pm: k[15] || 0, kings: 1, ca: tc[0], cb: tc[1] }; });
   const all = CRAQUES.map(c => { const ts = c[12] || ""; let intl = 0; ts.replace(/([a-z])(\d+)/g, (m, k, n) => { if (k !== "l") intl += +n; }); return { n: c[0], club: c[1], cid: c[2], pos: c[3], age: c[4], nat: c[5], ovr: c[6], pot: c[7], val: c[8], tit: c[9], intl, pe: c[10], nasc: c[11], ts, liga: c[13], ca: c[14], cb: c[15], pj: c[17] || 0, g: c[18] || 0, a: c[19] || 0, cs: c[20] || 0, h: c[21] || 0 }; });
   if (deck === "brasileirao") return all.filter(c => /Brasileir/.test(c.liga) && /Série A/.test(c.liga));
   if (deck === "brasil") return all.filter(c => c.nat === "Brasil");
@@ -51,9 +51,9 @@ function buildDeck(S) {
   const size = S.settings.size;
   let pool = cardPool(S.settings.deck);
   pool = shuffle(pool.slice(0, Math.max(size * 2, 60))).slice(0, size).sort((a, b) => b.ovr - a.ovr || (b.val || b.at || 0) - (a.val || a.at || 0));
-  // códigos 1A...8D como no Super Trunfo; o melhor de todos é o SUPER TRUNFO
-  const groups = Math.ceil(size / 4);
-  return pool.map((c, k) => Object.assign(c, { code: k === 0 ? "ST" : (1 + (k - 1) % groups) + "ABCD"[Math.floor((k - 1) / groups) % 4], st: k === 0 }));
+  // códigos em ordem de força, como no Super Trunfo: A1 é a melhor carta depois do SUPER TRUNFO, depois A2, A3... B1, B2... (vale para todos os baralhos)
+  const groups = Math.ceil((pool.length - 1) / 4) || 1;
+  return pool.map((c, k) => Object.assign(c, { code: k === 0 ? "ST" : "ABCD"[Math.min(3, Math.floor((k - 1) / groups))] + (1 + (k - 1) % groups), st: k === 0 }));
 }
 function trunfoStart(S, t) {
   const deck = shuffle(buildDeck(S)), live = S.players;
@@ -75,7 +75,7 @@ function trunfoResolve(S, attr, t) {
   const G = S.g, inPlay = alive3(S).map(p => ({ pid: p.pid, code: G.hands[p.pid][0] }));
   const card = x => G.cards[x.code];
   let winners;
-  const st = inPlay.find(x => card(x).st), aCards = inPlay.filter(x => card(x).code.endsWith("A"));
+  const st = inPlay.find(x => card(x).st), aCards = inPlay.filter(x => card(x).code.startsWith("A"));
   if (st && !aCards.length) winners = [st];
   else {
     const pool = st ? aCards : inPlay;
@@ -205,6 +205,7 @@ function applyAction(S, a, pid, t) {
     if (a.t === "rename") { const n = cleanTxt(a.name, 16); if (!n) return false; p.name = n; return true; }
     if (a.t === "kick") { if (!host || a.pid === pid) return false; S.players = S.players.filter(x => x.pid !== a.pid); return true; }
     if (a.t === "team") { if (![0, 1].includes(+a.v)) return false; p.team = +a.v; p.cap = false; return true; }
+    if (a.t === "teamsort") { if (pid !== S.hostPid) return false; const L = shuffle(S.players.slice()); L.forEach((x, k) => { x.team = k % 2; x.cap = k < 2; }); return true; }
     if (a.t === "cap") { S.players.forEach(x => { if (x.team === p.team) x.cap = false; }); p.cap = true; return true; }
     if (a.t === "set") {
       if (!host) return false; const v = a.v;
@@ -280,7 +281,7 @@ function gameTick(S, t) {
   return false;
 }
 // para escolher sozinho o melhor atributo quando o tempo acaba: posição relativa do valor
-function rankAttr(c, a) { const ref = { h: [165, 200], pj: [20, 700], ovr: [60, 92], pot: [65, 95], val: [1, 200], tit: [0, 20], intl: [0, 8], age: [17, 38], at: [50, 95], df: [40, 95], g: [0, 80], a: [0, 40], pk: [30, 97] }[a] || [0, 100]; return ((c[a] || 0) - ref[0]) / (ref[1] - ref[0]); }
+function rankAttr(c, a) { const ref = { h: [165, 200], pj: [20, 700], ovr: [60, 92], pot: [65, 95], val: [1, 200], tit: [0, 20], intl: [0, 8], age: [17, 38], at: [50, 95], df: [40, 95], g: [0, 80], a: [0, 40], pk: [30, 97], dec: [60, 97], pm: [0, 60] }[a] || [0, 100]; return ((c[a] || 0) - ref[0]) / (ref[1] - ref[0]); }
 function view(S, pid) {
   const V = JSON.parse(JSON.stringify(S)); delete V.seqs; V.seq = (S.seqs || {})[pid] || 0;
   const G = V.g; if (!G) return V;

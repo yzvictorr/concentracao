@@ -51,7 +51,7 @@ take([p for p in by_ovr if CL.get(p[2], [0, 0, ""])[2] in ("ARG1", "BRA2")], 60)
 CRAQUES = [row(p) for p in sel]
 
 K = json.load(open(KINGS, encoding="utf-8"))
-KINGS_ROWS = [[p["n"], p["t"], p["p"], p["o"], p.get("at") or 0, p.get("df") or 0, p.get("g") or 0, p.get("a") or 0, p.get("pk") or 0, p.get("age") or 0, (p.get("ft") or "")[:1], p.get("h") or 0, (p.get("tags") or [])[:3], (p.get("nat") or ["Brasil"])[0]] for p in sorted(K, key=lambda p: -p["o"])]
+KINGS_ROWS = [[p["n"], p["t"], p["p"], p["o"], p.get("at") or 0, p.get("df") or 0, p.get("g") or 0, p.get("a") or 0, p.get("pk") or 0, p.get("age") or 0, (p.get("ft") or "")[:1], p.get("h") or 0, (p.get("tags") or [])[:3], (p.get("nat") or ["Brasil"])[0], p.get("dec") or p["o"], p.get("pm") or 0] for p in sorted(K, key=lambda p: -p["o"])]
 
 nats = sorted(set(p[5] for p in PL))
 missing = [n for n in nats if n not in FLAG]
@@ -76,7 +76,7 @@ pool["mundo"] += [W(x, "e") for x in ESTADIOS_MUNDO_COD]
 _ln = [x[0] for x in LENDAS]
 pool["lendas"] += [W(n, "l") for n in _ln if not any(o != n and o in n for o in _ln) and len(n.split()) <= 2]
 pool["resenha"] += [W(x, "t") for x in RESENHA_COD]
-pool["kings"] += [W(r[0] if len(r[0]) <= 16 else r[0].split(" ")[-1], "k") for r in KINGS_ROWS[:90]] + [W(t, "kt") for t in sorted(set(r[1] for r in KINGS_ROWS))]
+pool["kings"] += [W(r[0] if len(r[0]) <= 16 else r[0].split(" ")[-1], "k") for r in KINGS_ROWS[:60]] + [W(t, "kt") for t in sorted(set(r[1] for r in KINGS_ROWS))] + [W(t, "kt") for t in KINGS_MUNDO] + [W(t, "kp") for t in KINGS_PRES]
 for k in pool:
     s, out = set(), []
     for w in pool[k]:

@@ -4,8 +4,8 @@ const MODES = {
   codinome: { n: "Olheiro", ic: "🔎", tag: "Times", d: "Dois times, um olheiro em cada. Dê uma dica de uma palavra e ache os seus nomes no tabuleiro." },
   stop: { n: "Stop da Bola", ic: "✋", tag: "Rapidez", d: "Sorteia uma letra e todo mundo corre: jogador, clube, estádio, técnico, narrador..." }
 };
-const DECK_N = { mundo: ["🌍", "Craques do mundo", "Os 260 melhores do planeta"], brasileirao: ["🇧🇷", "Brasileirão", "Só quem joga a Série A"], brasil: ["💛", "Brasileiros", "Brasileiros em qualquer liga"], promessas: ["🌱", "Promessas", "Até 21 anos"], premier: ["🦁", "Premier League", "Só a liga inglesa"], sul: ["🌎", "Sul-Americanos", "Só jogadores da Conmebol"], kings: ["👑", "Kings League", "Ataque, defesa, gols e pênalti"] };
-const COD_N = { tudo: ["🎲", "Tudo misturado", "Jogadores, clubes, estádios, lendas e resenha"], br: ["🇧🇷", "Futebol brasileiro", "Só Brasileirão: jogadores, clubes e estádios"], mundo: ["🌍", "Futebol internacional", "Craques, clubes e estádios lá de fora"], lendas: ["👑", "Lendas", "Só os grandes da história"], resenha: ["📣", "Resenha", "Gírias, jogadas e termos do futebol"], kings: ["🟣", "Kings League", "Jogadores e times da Kings"] };
+const DECK_N = { mundo: ["🌍", "Craques do mundo", "Os 260 melhores do planeta"], brasileirao: ["🇧🇷", "Brasileirão", "Só quem joga a Série A"], brasil: ["💛", "Brasileiros", "Brasileiros em qualquer liga"], promessas: ["🌱", "Promessas", "Até 21 anos"], premier: ["🦁", "Premier League", "Só a liga inglesa"], sul: ["🌎", "Sul-Americanos", "Só jogadores da Conmebol"], kings: ["👑", "Kings League", "Ataque, defesa, decisivo, partidas e gols"] };
+const COD_N = { tudo: ["🎲", "Tudo misturado", "Jogadores, clubes, estádios, lendas e resenha"], br: ["🇧🇷", "Futebol brasileiro", "Só Brasileirão: jogadores, clubes e estádios"], mundo: ["🌍", "Futebol internacional", "Craques, clubes e estádios lá de fora"], lendas: ["👑", "Lendas", "Só os grandes da história"], resenha: ["📣", "Resenha", "Gírias, jogadas e termos do futebol"], kings: ["🟣", "Kings League", "Jogadores, presidentes e times da Kings do mundo todo"] };
 const TITK = { l: ["🏆", "Liga nacional"], u: ["⭐", "Champions League"], b: ["🏅", "Libertadores"], x: ["🥈", "Liga Europa"], m: ["🌐", "Mundial de Clubes"], w: ["🌍", "Copa do Mundo"], e: ["🇪🇺", "Eurocopa"], a: ["🌎", "Copa América"] };
 const TEAM = [{ n: "Vermelho", c: "#ff4d61" }, { n: "Azul", c: "#3fa9f5" }];
 const POSN = { GOL: "Goleiro", ZAG: "Zagueiro", LD: "Lateral-direito", LE: "Lateral-esquerdo", VOL: "Volante", MC: "Meio-campo", MEI: "Meia", PD: "Ponta-direita", PE: "Ponta-esquerda", SA: "Segundo atacante", ATA: "Atacante", DEF: "Defensor" };
@@ -13,7 +13,7 @@ function crestImg(cid, cls) { return cid ? `<img class="crimg ${cls || ""}" src=
 function flagImg(nat, cls) { const c = (FLAG[nat] || "").toLowerCase(); return c ? `<img class="flg ${cls || ""}" src="https://flagcdn.com/w40/${c}.png" alt="${esc(nat)}" title="${esc(nat)}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('b'),{className:'flgt',textContent:'${esc(c.slice(-2).toUpperCase())}'}))">` : ""; }
 function valTxt(v) { return v >= 1 ? "€ " + String(Math.round(v * 10) / 10).replace(".", ",") + " mi" : "€ " + Math.round(v * 1000) + " mil"; }
 function attrTxt(c, a) { return a === "h" ? (c.h ? String((c.h / 100).toFixed(2)).replace(".", ",") + " m" : "—") : a === "val" ? valTxt(c.val) : a === "age" ? c.age + " anos" : (c[a] == null ? 0 : c[a]); }
-function attrBar(c, a) { const ref = { h: [160, 205], pj: [0, 800], ovr: [60, 94], pot: [65, 96], val: [0, 200], tit: [0, 25], intl: [0, 10], age: [16, 40], at: [40, 96], df: [30, 96], g: [0, 110], a: [0, 60], pk: [20, 98] }[a] || [0, 100]; return Math.max(6, Math.min(100, ((c[a] || 0) - ref[0]) / (ref[1] - ref[0]) * 100)); }
+function attrBar(c, a) { const ref = { h: [160, 205], pj: [0, 800], ovr: [60, 94], pot: [65, 96], val: [0, 200], tit: [0, 25], intl: [0, 10], age: [16, 40], at: [40, 96], df: [30, 96], g: [0, 110], a: [0, 60], pk: [20, 98], dec: [55, 98], pm: [0, 60] }[a] || [0, 100]; return Math.max(6, Math.min(100, ((c[a] || 0) - ref[0]) / (ref[1] - ref[0]) * 100)); }
 function initials(n) { const p = String(n || "").replace(/['"]/g, "").split(" ").filter(Boolean); if (!p.length) return ""; return (p.length > 1 ? p[0][0] + p[p.length - 1][0] : p[0].slice(0, 2)).toUpperCase(); }
 // padrão de camisa de cada clube: [tipo, cor1, cor2, cor3]
 // v = listras verticais, h = listras horizontais, s = faixa diagonal, c = faixa central vertical, b = faixa horizontal no peito,
@@ -41,7 +41,7 @@ const KITS = {
   "Monaco": ["x", "#d0101b", "#ffffff"], "Eindhoven": ["v", "#d0101b", "#ffffff"], "West Ham United": ["m", "#7a263a", "#1bb1e7"], "Lazio": ["p", "#87d8f7", "#ffffff"], "Olympique Marselha": ["p", "#ffffff", "#2faee0"],
   "Mirassol": ["p", "#f7d117", "#008d36"], "Avaí": ["v", "#0a4aa6", "#ffffff"], "Juventude": ["v", "#00843d", "#ffffff"], "Ceará": ["v", "#111111", "#ffffff"], "Goiás": ["p", "#006437", "#ffffff"],
   "Vila Nova": ["p", "#d0101b", "#ffffff"], "Criciúma": ["v", "#f7d117", "#111111"], "Chapecoense": ["p", "#00843d", "#ffffff"], "Remo": ["p", "#0b0340", "#ffffff"], "América-MG": ["p", "#006437", "#111111"],
-  "Atlético-GO": ["v", "#d0101b", "#111111"], "Cuiabá": ["p", "#f7d117", "#008d36"], "Ponte Preta": ["s", "#ffffff", "#111111"], "Náutico": ["v", "#d0101b", "#ffffff"], "Novorizontino": ["p", "#f7d117", "#111111"],
+  "Atlético-GO": ["v", "#d0101b", "#111111"], "Cuiabá": ["p", "#f7d117", "#008d36"], "Ponte Preta": ["s", "#ffffff", "#111111"], "Náutico": ["v", "#d0101b", "#ffffff"], "Furia Novorizontino": ["v", "#f7d117", "#111111"], "Novorizontino": ["v", "#f7d117", "#111111"],
   "Operário": ["v", "#111111", "#ffffff"], "Londrina": ["p", "#5ab4e5", "#ffffff"], "CRB": ["h", "#d0101b", "#ffffff"], "Botafogo-SP": ["v", "#d0101b", "#111111", "#ffffff"]
 };
 function jersey(ca, cb, txt, num, club) {
@@ -70,7 +70,7 @@ function cardHTML(c, o) {
   o = o || {};
   if (o.back) return `<div class="tc4 back ${o.cls || ""}" style="${o.style || ""}"><div class="tback">${LOGO}<span>CONCENTRAÇÃO</span></div></div>`;
   const tier = c.st ? "stc" : c.kings ? "kings" : c.ovr >= 86 ? "gold" : c.ovr >= 78 ? "silver" : "bronze";
-  const attrs = (S && S.g && S.g.attrs) || (c.kings ? [["ovr", "Overall"], ["at", "Ataque"], ["df", "Defesa"], ["g", "Gols"], ["a", "Assistências"], ["pk", "Pênalti"]] : [["ovr", "Overall"], ["pot", "Potencial"], ["val", "Valor de mercado"], ["tit", "Títulos"], ["intl", "Títulos internacionais"], ["age", "Experiência"]]);
+  const attrs = (S && S.g && S.g.attrs) || (c.kings ? [["ovr", "Overall"], ["at", "Ataque"], ["df", "Defesa"], ["dec", "Decisivo"], ["pm", "Partidas"], ["g", "Gols"], ["h", "Altura"]] : [["ovr", "Overall"], ["pot", "Potencial"], ["val", "Valor de mercado"], ["tit", "Títulos"], ["intl", "Títulos internacionais"], ["age", "Experiência"]]);
   const shown = o.only ? attrs.filter(a => a[0] === o.only) : attrs;
   const ca = c.ca || "#2a3a5a", cb = c.cb || "#fff";
   return `<div class="tc4 ${tier} ${o.win ? "win" : ""} ${o.lose ? "lose" : ""} ${o.only ? "compact" : ""} ${o.cls || ""}" style="--ca:${ca};--cb:${cb};${o.style || ""}">
@@ -118,7 +118,11 @@ function posterArt(k) {
   if (k === "codinome") { const cols = ["r", "b", "n", "r", "x", "b", "n", "r", "b", "n", "b", "r", "n", "b", "r"]; return `<div class="pa-board">${cols.map((c, i) => `<i class="${c}" style="animation-delay:${i * 0.12}s"></i>`).join("")}<span class="pa-lupa">🔎</span></div>`; }
   return `<div class="pa-stop"><div class="led"><b>M</b></div><div class="pa-ans"><span>⚽ Messi</span><span>🏟️ Maracanã</span><span>🛡️ Milan</span><span class="ok">+15</span></div></div>`;
 }
+function inviteView() {
+  return `<section class="invwrap"><div class="card col play invcard" id="jogar"><span class="kick">Você foi convidado</span><h2>Sala <b class="num">${esc(UI.invite)}</b></h2><label class="f" for="nm">Seu nome<input type="text" id="nm" maxlength="16" value="${esc(UI.name)}" placeholder="Ex.: Igão" autocomplete="off" enterkeyhint="go"></label><div class="f">Sua camisa${kitPicker(store("ar_av"), UI.name)}</div><input type="hidden" id="code" value="${esc(UI.invite)}"><button class="btn gold big" data-a="join">Entrar na sala</button><div class="err">${esc(UI.err)}</div><button class="btn sm ghost" data-a="noinv">Ver o jogo ou criar outra sala</button></div></section>`;
+}
 function homeView() {
+  if (UI.invite && !NET.code) return inviteView();
   return `<section class="hero7"><div class="h7txt">
       <span class="kick">A resenha antes do jogo</span>
       <h1>Concen<em>tração</em></h1>
@@ -131,7 +135,7 @@ function homeView() {
   <div class="card col play" id="jogar" style="margin-top:22px">
     <div class="row"><span class="pi">🛏️</span><div><h3>Entrar na concentração</h3><span class="muted small">Crie uma sala, mande o link e escolham o jogo lá dentro.</span></div></div>
     <div class="grid2"><label class="f" for="nm">Seu nome<input type="text" id="nm" maxlength="16" value="${esc(UI.name)}" placeholder="Ex.: Igão" autocomplete="off"></label>
-    <div class="f">Seu ícone<div class="avs">${AVS.map(a => `<button class="${(store("ar_av") || "") === a ? "on" : ""}" data-a="av" data-k="${a}">${a}</button>`).join("")}</div></div></div>
+    <div class="f">Sua camisa${kitPicker(store("ar_av"), UI.name)}</div></div>
     ${window.CG_SERVER ? `<div class="row"><button class="btn gold big" data-a="create">Criar sala</button><span class="muted small">ou</span><input type="text" id="code" maxlength="4" placeholder="Código" value="${esc(UI.invite)}" style="max-width:130px;text-transform:uppercase" autocomplete="off"><button class="btn big" data-a="join">Entrar</button></div>
     ${rooms().length ? `<div class="row"><span class="small muted">Voltar para:</span>${rooms().slice(0, 3).map(r => `<button class="btn sm" data-a="rejoin" data-k="${esc(r.code)}">Sala ${esc(r.code)}</button>`).join("")}</div>` : ""}`
     : `<div class="warn">O servidor das salas ainda não foi configurado nesta versão (arquivo <b>config.js</b>).</div>`}
@@ -152,7 +156,13 @@ function lobbyView() {
     <label class="f">Limite de rodadas${seg("maxRounds", st.maxRounds, [[25, "25"], [40, "40"], [60, "60"], [0, "Sem limite"]], dis)}</label></div>`;
   if (m === "codinome") opts = `<label class="f">Modo do tabuleiro</label><div class="decks7 cm">${Object.entries(COD_N).map(([k, d]) => `<button class="dk7 ${st.codMode === k ? "on" : ""}" data-a="set" data-k="codMode" data-v="${k}" ${dis ? "disabled" : ""}><b>${d[0]} ${d[1]}</b><small>${d[2]}</small></button>`).join("")}</div>
     <div class="grid2"><label class="f">Tempo do olheiro${seg("tClue", st.tClue, [[60, "1 min"], [120, "2 min"], [180, "3 min"], [0, "Livre"]], dis)}</label><label class="f">Tempo para chutar${seg("tGuess", st.tGuess, [[60, "1 min"], [120, "2 min"], [180, "3 min"], [0, "Livre"]], dis)}</label></div>
-    <div class="teams2">${[0, 1].map(tm => `<div class="tcol" style="--c:${TEAM[tm].c}"><div class="row"><span class="tjs">${jersey(TEAM[tm].c, "#fff", "", tm ? "2" : "1")}</span><b>Time ${TEAM[tm].n}</b><span class="spacer"></span>${me() && me().team !== tm ? `<button class="btn sm" data-a="team" data-v="${tm}">Entrar</button>` : ""}</div>${S.players.filter(p => p.team === tm).map(p => `<div class="row">${tag(p.pid)}${p.cap ? `<span class="pill">🔎 olheiro</span>` : ""}${p.pid === MYPID && !p.cap ? `<button class="btn sm ghost" data-a="cap">Ser o olheiro</button>` : ""}</div>`).join("") || `<span class="small muted">Ninguém ainda</span>`}</div>`).join("")}</div>
+    ${S.hostPid === MYPID ? `<div class="sortbar"><button class="btn gold" data-a="teamsort">🎲 Sortear os times</button><span class="small muted">Divide todo mundo em dois times e escolhe um olheiro em cada.</span></div>` : ""}
+    <div class="vsboard">${[0, 1].map(tm => { const L = S.players.filter(p => p.team === tm), cap = L.find(p => p.cap), rest = L.filter(p => !p.cap), mine = me() && me().team === tm;
+      return `<div class="tside t${tm} ${mine ? "mine" : ""}" style="--c:${TEAM[tm].c}">
+        <div class="tsh"><span class="tsj">${jersey(TEAM[tm].c, "#fff", "", tm ? "2" : "1")}</span><div><small>${L.length} ${L.length === 1 ? "jogador" : "jogadores"}</small><b>Time ${TEAM[tm].n}</b></div></div>
+        <div class="tslot cap ${cap ? "" : "empty"}"><span class="tsl">🔎 Olheiro</span>${cap ? `<span class="tpl">${tag(cap.pid)}</span>` : mine ? `<button class="btn sm gold" data-a="cap">Ser o olheiro</button>` : `<span class="small muted">vaga aberta</span>`}</div>
+        <div class="tslot"><span class="tsl">⚽ No campo</span><div class="tpls">${rest.map(p => `<span class="tpl">${tag(p.pid)}${p.pid === MYPID ? ` <button class="lnk" data-a="cap">virar olheiro</button>` : ""}</span>`).join("") || `<span class="small muted">ninguém ainda</span>`}</div></div>
+        ${mine ? `<span class="tyou">Você está aqui</span>` : `<button class="btn tjoin" data-a="team" data-v="${tm}">Jogar no ${TEAM[tm].n}</button>`}</div>`; }).join(`<div class="vsmid"><b>VS</b></div>`)}</div>
     <span class="small muted">Cada time precisa de pelo menos 2 pessoas: o olheiro (dá as dicas) e quem chuta.</span>`;
   if (m === "stop") opts = `<div class="grid2"><label class="f">Rodadas${seg("rounds", st.rounds, [[3, "3"], [5, "5"], [6, "6"], [8, "8"], [10, "10"]], dis)}</label><label class="f">Tempo para escrever${seg("tWrite", st.tWrite, [[60, "1 min"], [90, "1min30"], [120, "2 min"], [180, "3 min"]], dis)}</label></div>
     <div class="row"><label class="f" style="margin:0">Temas (${st.cats.length} de ${STOP_CATS.length})</label><span class="spacer"></span>${h ? `<button class="btn sm" data-a="set" data-k="catsAll" data-v="1">Todos</button><button class="btn sm ghost" data-a="set" data-k="catsAll" data-v="0">Padrão</button>` : ""}</div>
@@ -190,7 +200,7 @@ function trunfoView() {
 }
 
 /* ---------- OLHEIRO ---------- */
-const WK = { j: ["⚽", "Jogador"], c: ["🛡️", "Clube"], e: ["🏟️", "Estádio"], l: ["👑", "Lenda"], t: ["📣", "Resenha"], k: ["🟣", "Kings League"], kt: ["🟣", "Time da Kings"] };
+const WK = { j: ["⚽", "Jogador"], c: ["🛡️", "Clube"], e: ["🏟️", "Estádio"], l: ["👑", "Lenda"], t: ["📣", "Resenha"], k: ["🟣", "Kings League"], kt: ["🟣", "Time da Kings"], kp: ["🎙️", "Presidente"] };
 function codView() {
   const G = S.g, my = me(), cap = my && my.cap, myTeam = my ? my.team : -1, myTurn = myTeam === G.turn, tc = TEAM[G.turn];
   const head = `<section class="chalk" style="--c:${tc.c}"><div class="ch-l"><span class="kick">Vez do time ${tc.n} · ${COD_N[G.mode] ? COD_N[G.mode][1] : ""}</span>${G.step === "clue" ? `<h2>${cap && myTurn ? "Dê a dica!" : "O olheiro está pensando…"}</h2>` : `<h2 class="clue">“${esc(G.clue.w)}” <b class="num">${G.clue.n}</b></h2><p>${G.guesses} ${G.guesses === 1 ? "chute" : "chutes"} · pode chutar até ${G.clue.n + 1}</p>`}</div><div class="ch-r">${dlEl(G.dl)}<div class="ch-sc">${[0, 1].map(t => `<span style="--c:${TEAM[t].c}"><b class="num">${G.left[t]}</b>${TEAM[t].n}</span>`).join("")}</div></div></section>`;
@@ -207,7 +217,7 @@ function codView() {
       <div class="oc-top"><span>${typ[0]}</span>${typ[1]}</div>
       <div class="oc-med">${cid ? crestImg(cid, "oc-cr") : `<span class="oc-ic">${typ[0]}</span>`}</div>
       <div class="oc-name"><span>${esc(w)}</span></div>${keyTag}
-      ${!o && who.length ? `<div class="oc-mk">${who.map(p => `<i style="--c:${p.color}" title="${esc(p.name)}">${esc(p.av || p.name[0])}</i>`).join("")}</div>` : ""}
+      ${!o && who.length ? `<div class="oc-mk">${who.map(p => `<i style="--c:${p.color}" title="${esc(p.name)}">${AV(p)}</i>`).join("")}</div>` : ""}
       ${!o && canGuess && mineM ? `<button class="oc-flip" data-a="guess" data-i="${i}">↻ Virar carta</button>` : ""}${face}</div>`;
   }).join("")}</div>`;
   const ctl = canGuess ? `<div class="row ohelp"><span class="small">👆 Toque numa carta para marcar e mostrar pro seu time. Para chutar de verdade, use <b>Virar carta</b>.</span><span class="spacer"></span>${G.guesses > 0 ? `<button class="btn" data-a="pass">Passar a vez</button>` : ""}</div>` : !myTurn ? `<div class="small muted">É a vez do outro time. ${cap ? "Você vê a cor de todas as cartas." : ""}</div>` : cap && G.step === "guess" ? `<div class="small muted">Seu time está chutando. Olheiro não pode falar nem gesticular! 🤐</div>` : "";
@@ -237,8 +247,8 @@ function stopView() {
 /* ---------- fim ---------- */
 function finalView() {
   const w = S.win, isTeam = w.team != null;
-  const title = isTeam ? `Time ${TEAM[w.team].n}` : w.pid ? `${esc(pl(w.pid).av || "")} ${esc(pl(w.pid).name)}` : "Fim de jogo";
-  const pod = !isTeam && w.rank.length ? `<div class="pod7">${[1, 0, 2].filter(i => w.rank[i]).map(i => { const r = w.rank[i], p = pl(r.pid); return `<div class="pd p${i}" style="--c:${p.color}"><span class="pdav">${esc(p.av || p.name[0])}</span><b>${esc(p.name)}</b><span class="num">${r.pts} ${w.mode === "trunfo" ? "cartas" : "pts"}</span><div class="blk num">${i + 1}º</div></div>`; }).join("")}</div>` : "";
+  const title = isTeam ? `Time ${TEAM[w.team].n}` : w.pid ? `${AV(pl(w.pid))} ${esc(pl(w.pid).name)}` : "Fim de jogo";
+  const pod = !isTeam && w.rank.length ? `<div class="pod7">${[1, 0, 2].filter(i => w.rank[i]).map(i => { const r = w.rank[i], p = pl(r.pid); return `<div class="pd p${i}" style="--c:${p.color}"><span class="pdav">${AV(p)}</span><b>${esc(p.name)}</b><span class="num">${r.pts} ${w.mode === "trunfo" ? "cartas" : "pts"}</span><div class="blk num">${i + 1}º</div></div>`; }).join("")}</div>` : "";
   return `<section class="champ2" style="--c:${isTeam ? TEAM[w.team].c : w.pid ? pl(w.pid).color : "#f7c948"}"><div class="trophy2">${ic("trophy")}</div><span class="kick">${MODES[w.mode].ic} ${MODES[w.mode].n}</span><h1>${title}</h1><p>${esc(w.reason)}</p></section>
   ${pod}
   ${isTeam && S.g && S.g.words ? `<div class="card col"><h3>O tabuleiro</h3><div class="ogrid iscap">${S.g.words.map((w, i) => { const k = S.g.key[i], typ = WK[S.g.wk[i]] || WK.t; return `<div class="oc t-${S.g.wk[i] || "t"} key ${["r", "b", "n", "x"][k]} ${S.g.open[i] ? "" : "dim"}"><div class="oc-top"><span>${typ[0]}</span>${typ[1]}</div><div class="oc-med">${S.g.wc[i] ? crestImg(S.g.wc[i], "oc-cr") : `<span class="oc-ic">${typ[0]}</span>`}</div><div class="oc-name"><span>${esc(w)}</span></div><span class="oc-key">${["Vermelho", "Azul", "Torcedor", "Gol contra"][k]}</span></div>`; }).join("")}</div></div>` : ""}
