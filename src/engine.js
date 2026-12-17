@@ -39,7 +39,7 @@ function addPlayer(S, pid, name) {
 function attrsOf(deck) { return deck === "kings" ? ATTRS_K : ATTRS; }
 function cardPool(deck) {
   if (deck === "kings") return KINGS.map(k => { const tc = KINGS_TEAMS[k[1]] || ["#7b2cff", "#111"]; return { n: k[0], club: k[1], cid: 0, pos: k[2], ovr: k[3], at: k[4], df: k[5], g: k[6], a: k[7], pk: k[8], age: k[9], pe: k[10], h: k[11], tags: k[12], nat: k[13], dec: k[14] || k[3], pm: k[15] || 0, kings: 1, ca: tc[0], cb: tc[1] }; });
-  const all = CRAQUES.map(c => { const ts = c[12] || ""; let intl = 0; ts.replace(/([a-z])(\d+)/g, (m, k, n) => { if (k !== "l") intl += +n; }); return { n: c[0], club: c[1], cid: c[2], pos: c[3], age: c[4], nat: c[5], ovr: c[6], pot: c[7], val: c[8], tit: c[9], intl, pe: c[10], nasc: c[11], ts, liga: c[13], ca: c[14], cb: c[15], pj: c[17] || 0, g: c[18] || 0, a: c[19] || 0, cs: c[20] || 0, h: c[21] || 0 }; });
+  const all = CRAQUES.map(c => { const ts = c[12] || ""; let intl = 0; ts.replace(/([a-z])(\d+)/g, (m, k, n) => { if (k !== "l") intl += +n; }); return { n: c[0], pid: c[16], club: c[1], cid: c[2], pos: c[3], age: c[4], nat: c[5], ovr: c[6], pot: c[7], val: c[8], tit: c[9], intl, pe: c[10], nasc: c[11], ts, liga: c[13], ca: c[14], cb: c[15], pj: c[17] || 0, g: c[18] || 0, a: c[19] || 0, cs: c[20] || 0, h: c[21] || 0 }; });
   if (deck === "brasileirao") return all.filter(c => /Brasileir/.test(c.liga) && /Série A/.test(c.liga));
   if (deck === "brasil") return all.filter(c => c.nat === "Brasil");
   if (deck === "promessas") return all.filter(c => c.age <= 21).sort((a, b) => b.pot - a.pot || b.ovr - a.ovr);
@@ -115,7 +115,7 @@ function codStart(S, t) {
   const first = rnd(2);
   const key = shuffle([].concat(Array(9).fill(first), Array(8).fill(1 - first), Array(7).fill(2), [3]));
   [0, 1].forEach(tm => { const L = S.players.filter(p => p.team === tm); if (L.length && !L.some(p => p.cap)) L[0].cap = true; L.filter(p => p.cap).slice(1).forEach(p => p.cap = false); });
-  S.g = { kind: "codinome", mode: S.settings.codMode, words: pick.map(w => w[0]), wk: pick.map(w => w[1]), wc: pick.map(w => w[2] || 0), key, open: Array(25).fill(false), turn: first, step: "clue", clue: null, guesses: 0, hist: [], dl: dl(S, t, S.settings.tClue), by: {} };
+  S.g = { kind: "codinome", mode: S.settings.codMode, words: pick.map(w => w[0]), wk: pick.map(w => w[1]), wc: pick.map(w => w[2] || 0), wp: pick.map(w => w[3] || 0), key, open: Array(25).fill(false), turn: first, step: "clue", clue: null, guesses: 0, hist: [], dl: dl(S, t, S.settings.tClue), by: {} };
   S.g.left = [first === 0 ? 9 : 8, first === 1 ? 9 : 8];
 }
 function capOf(S, tm) { return S.players.find(p => p.team === tm && p.cap); }

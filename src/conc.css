@@ -350,3 +350,29 @@ i.av svg.kit,.av svg.kit{width:1.25em;height:1.25em}
 .kitsel{font-size:12.5px;color:rgba(255,255,255,.75)}.kitsel b{color:#f5c84b}
 .sortbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 12px;border-radius:14px;background:rgba(245,200,75,.08);border:1px dashed rgba(245,200,75,.4)}
 .grid2:has(.kitg){grid-template-columns:1fr;align-items:start}.grid2:has(.kitg) label.f{align-content:start}
+
+/* ---------- fotos dos jogadores ---------- */
+.tc-art.has-ph{position:relative;width:128px;height:128px;margin-top:-6px}
+.tc-ph{position:absolute;inset:4px 6px 0;border-radius:18px 18px 14px 14px;overflow:hidden;background:radial-gradient(120% 90% at 50% 15%,color-mix(in srgb,var(--ca) 55%,#fff) 0,color-mix(in srgb,var(--ca) 70%,#0b1220) 70%);box-shadow:0 0 0 2px color-mix(in srgb,var(--cb) 70%,transparent),0 8px 18px rgba(0,0,0,.45)}
+.tc-ph img{width:100%;height:100%;object-fit:cover;object-position:50% 12%;display:block}
+.tc-art.kph .tc-ph{background:radial-gradient(110% 85% at 50% 20%,color-mix(in srgb,var(--ca) 60%,#fff) 0,var(--ca) 45%,#0b0b14 100%)}
+.tc-art.kph .tc-ph img{object-fit:contain;object-position:50% 100%;transform:scale(1.12);transform-origin:50% 100%}
+.tc-art.has-ph .tc-js{position:absolute;right:-6px;bottom:-6px;width:40px;height:40px;z-index:2}
+.tc-art.has-ph .tc-js .jsy text{display:none}
+.tc-art:not(.has-ph) .tc-ph{display:none}
+.tc-art:not(.has-ph) .tc-js{position:static;width:100%;height:100%;display:block}
+.tc4.compact .tc-art.has-ph{width:92px;height:92px}.tc4.compact .tc-art.has-ph .tc-js{width:30px;height:30px;right:-4px;bottom:-4px}
+.oc-med.has-ph{position:relative}
+.oc-med .oc-ph{position:relative;z-index:1;width:62px;height:62px;border-radius:50%;object-fit:cover;object-position:50% 12%;background:#fff;box-shadow:0 0 0 3px color-mix(in srgb,var(--tc) 55%,#fff),0 4px 10px rgba(0,0,0,.22)}
+.oc-med .oc-ph.kph{object-fit:contain;object-position:50% 100%;background:radial-gradient(circle at 50% 30%,#fff,color-mix(in srgb,var(--tc) 25%,#fff))}
+.oc-med.has-ph::before{display:none}
+.oc-med.has-ph .oc-base{position:absolute;z-index:2;right:calc(50% - 40px);bottom:0;width:26px;height:26px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 2px 5px rgba(0,0,0,.25)}
+.oc-med.has-ph .oc-base .oc-cr{width:20px;height:20px}.oc-med.has-ph .oc-base .oc-ic{font-size:13px}
+.oc-med:not(.has-ph) .oc-base{display:contents}
+.oc.open .oc-med .oc-ph{filter:grayscale(.4)}
+.dk7a i.has-ph{overflow:hidden}.dk7a i .dkph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 10%;z-index:0}.dk7a i .dkph.kph{object-fit:contain;object-position:50% 100%}
+.dk7a i.has-ph svg{display:none}.dk7a i b{z-index:1;text-shadow:0 1px 2px #000}
+.pa-c.has-ph .paph{width:70px;height:78px;margin-top:14px;border-radius:10px;object-fit:cover;object-position:50% 10%;box-shadow:0 0 0 2px color-mix(in srgb,var(--cb) 70%,transparent)}
+.pa-c.has-ph svg{display:none}
+@media (max-width:640px){.oc-med .oc-ph{width:40px;height:40px}.oc-med.has-ph .oc-base{width:18px;height:18px;right:calc(50% - 28px)}.oc-med.has-ph .oc-base .oc-cr{width:14px;height:14px}
+  .tc4.compact .tc-art.has-ph{width:66px;height:66px}.tc4.compact .tc-art.has-ph .tc-js{width:24px;height:24px}}

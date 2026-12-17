@@ -10,6 +10,11 @@ const TITK = { l: ["🏆", "Liga nacional"], u: ["⭐", "Champions League"], b: 
 const TEAM = [{ n: "Vermelho", c: "#ff4d61" }, { n: "Azul", c: "#3fa9f5" }];
 const POSN = { GOL: "Goleiro", ZAG: "Zagueiro", LD: "Lateral-direito", LE: "Lateral-esquerdo", VOL: "Volante", MC: "Meio-campo", MEI: "Meia", PD: "Ponta-direita", PE: "Ponta-esquerda", SA: "Segundo atacante", ATA: "Atacante", DEF: "Defensor" };
 function crestImg(cid, cls) { return cid ? `<img class="crimg ${cls || ""}" src="https://tmssl.akamaized.net/images/wappen/head/${cid}.png" alt="" loading="lazy" onerror="this.style.display='none'">` : ""; }
+/* fotos dos jogadores: Transfermarkt (craques) e CDN da Kings League (fotos do Kings League Scout) */
+const KCDN = "https://kingsleague-cdn.kama.football/account/production/";
+function fotoURL(c) { if (typeof FOTOS === "undefined" || !c) return ""; if (c.kings) return FOTOS.k[c.n] ? KCDN + FOTOS.k[c.n] : ""; return c.pid && FOTOS.t[c.pid] ? `https://img.a.transfermarkt.technology/portrait/big/${c.pid}-${FOTOS.t[c.pid]}.jpg` : ""; }
+function wordFoto(kind, ref) { if (!ref) return ""; return kind === "k" ? fotoURL({ kings: 1, n: ref }) : kind === "j" ? fotoURL({ pid: ref }) : ""; }
+const PHFAIL = `onerror="var a=this.closest('[data-ph]');if(a)a.classList.remove('has-ph');this.remove()"`;
 function flagImg(nat, cls) { const c = (FLAG[nat] || "").toLowerCase(); return c ? `<img class="flg ${cls || ""}" src="https://flagcdn.com/w40/${c}.png" alt="${esc(nat)}" title="${esc(nat)}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('b'),{className:'flgt',textContent:'${esc(c.slice(-2).toUpperCase())}'}))">` : ""; }
 function valTxt(v) { return v >= 1 ? "€ " + String(Math.round(v * 10) / 10).replace(".", ",") + " mi" : "€ " + Math.round(v * 1000) + " mil"; }
 function attrTxt(c, a) { return a === "h" ? (c.h ? String((c.h / 100).toFixed(2)).replace(".", ",") + " m" : "—") : a === "val" ? valTxt(c.val) : a === "age" ? c.age + " anos" : (c[a] == null ? 0 : c[a]); }
@@ -75,7 +80,7 @@ function cardHTML(c, o) {
   const ca = c.ca || "#2a3a5a", cb = c.cb || "#fff";
   return `<div class="tc4 ${tier} ${o.win ? "win" : ""} ${o.lose ? "lose" : ""} ${o.only ? "compact" : ""} ${o.cls || ""}" style="--ca:${ca};--cb:${cb};${o.style || ""}">
     <div class="tc-top"><div class="tc-ovr"><b class="num">${c.ovr}</b><span>${esc(c.pos)}</span></div>
-      <div class="tc-art">${jersey(ca, cb, c.n, "", c.kings ? null : c.club)}</div>
+      ${(() => { const u = fotoURL(c), js = jersey(ca, cb, c.n, "", c.kings ? null : c.club); return u ? `<div class="tc-art has-ph ${c.kings ? "kph" : "tph"}" data-ph><div class="tc-ph"><img src="${u}" alt="" loading="lazy" referrerpolicy="no-referrer" ${PHFAIL}></div><span class="tc-js">${js}</span></div>` : `<div class="tc-art">${js}</div>`; })()}
       <div class="tc-ids">${c.kings ? kingsBadge(c.club) : crestImg(c.cid, "lg")}${flagImg(c.nat)}<span class="code">${esc(c.code || "")}</span></div></div>
     ${c.st ? `<div class="stlab">★ SUPER TRUNFO ★</div>` : ""}
     <div class="tc-name">${esc(c.n)}</div>
@@ -114,7 +119,7 @@ function sidePanel() {
 
 /* ---------- início ---------- */
 function posterArt(k) {
-  if (k === "trunfo") { const L = [CRAQUES[0], CRAQUES[2], CRAQUES[4]]; return `<div class="pa-cards">${L.map((c, i) => `<div class="pa-c c${i}" style="--ca:${c[14]};--cb:${c[15]}"><b class="num">${c[6]}</b>${jersey(c[14], c[15], c[0], "", c[1])}<span>${esc(c[0].split(" ").slice(-1)[0])}</span></div>`).join("")}</div>`; }
+  if (k === "trunfo") { const L = [CRAQUES[0], CRAQUES[2], CRAQUES[4]]; return `<div class="pa-cards">${L.map((c, i) => `<div class="pa-c c${i} ${fotoURL({ pid: c[16] }) ? "has-ph" : ""}" data-ph style="--ca:${c[14]};--cb:${c[15]}"><b class="num">${c[6]}</b>${fotoURL({ pid: c[16] }) ? `<img class="paph" src="${fotoURL({ pid: c[16] })}" alt="" loading="lazy" referrerpolicy="no-referrer" ${PHFAIL}>` : ""}${jersey(c[14], c[15], c[0], "", c[1])}<span>${esc(c[0].split(" ").slice(-1)[0])}</span></div>`).join("")}</div>`; }
   if (k === "codinome") { const cols = ["r", "b", "n", "r", "x", "b", "n", "r", "b", "n", "b", "r", "n", "b", "r"]; return `<div class="pa-board">${cols.map((c, i) => `<i class="${c}" style="animation-delay:${i * 0.12}s"></i>`).join("")}<span class="pa-lupa">🔎</span></div>`; }
   return `<div class="pa-stop"><div class="led"><b>M</b></div><div class="pa-ans"><span>⚽ Messi</span><span>🏟️ Maracanã</span><span>🛡️ Milan</span><span class="ok">+15</span></div></div>`;
 }
@@ -129,7 +134,7 @@ function homeView() {
       <p>A noite antes do jogo é na concentração: elenco reunido, cartas na mesa e muita zoeira. Três jogos de futebol para jogar online com os amigos, cada um no próprio celular.</p>
       <div class="row hcta"><a class="btn gold big" href="#jogar">Criar uma sala</a><button class="btn big" data-a="rules">Como funciona</button></div>
       <div class="hstats"><div><b class="num">${CRAQUES.length + KINGS.length}</b><span>cartas de jogadores</span></div><div><b class="num">${STOP_CATS.length}</b><span>temas no Stop</span></div><div><b class="num">12</b><span>pessoas por sala</span></div></div></div>
-    <div class="h7art" aria-hidden="true"><div class="lamp"></div><div class="table">${[CRAQUES[1], CRAQUES[0], CRAQUES[3]].map((c, i) => `<div class="hc hc${i}">${cardHTML({ n: c[0], club: c[1], cid: c[2], pos: c[3], age: c[4], nat: c[5], ovr: c[6], pot: c[7], val: c[8], tit: c[9], intl: 0, pe: c[10], ts: c[12], liga: c[13], ca: c[14], cb: c[15], code: i === 1 ? "ST" : ["2A", "", "5C"][i], st: i === 1 }, { only: "ovr" })}</div>`).join("")}</div></div></section>
+    <div class="h7art" aria-hidden="true"><div class="lamp"></div><div class="table">${[CRAQUES[1], CRAQUES[0], CRAQUES[3]].map((c, i) => `<div class="hc hc${i}">${cardHTML({ n: c[0], pid: c[16], club: c[1], cid: c[2], pos: c[3], age: c[4], nat: c[5], ovr: c[6], pot: c[7], val: c[8], tit: c[9], intl: 0, pe: c[10], ts: c[12], liga: c[13], ca: c[14], cb: c[15], code: i === 1 ? "ST" : ["2A", "", "5C"][i], st: i === 1 }, { only: "ovr" })}</div>`).join("")}</div></div></section>
   <div class="posters">${Object.entries(MODES).map(([k, m]) => `<div class="poster p-${k}"><div class="p-art">${posterArt(k)}</div><div class="p-txt"><span class="kick">${m.tag}</span><b>${m.ic} ${m.n}</b><span>${m.d}</span></div></div>`).join("")}</div>
   ${UI.invite ? `<div class="flash invite" style="margin-top:18px">🎟️ Você foi convidado para a sala <b>${esc(UI.invite)}</b>. Coloque seu nome e clique em <b>Entrar</b>.</div>` : ""}
   <div class="card col play" id="jogar" style="margin-top:22px">
@@ -144,14 +149,14 @@ function homeView() {
 
 /* ---------- sala de espera ---------- */
 function deckSample(deck) {
-  if (deck === "kings") return KINGS.slice(0, 3).map(k => ({ n: k[0], ovr: k[3], ca: (KINGS_TEAMS[k[1]] || ["#7b2cff"])[0], cb: "#fff" }));
+  if (deck === "kings") return KINGS.slice(0, 3).map(k => ({ n: k[0], kings: 1, ovr: k[3], ca: (KINGS_TEAMS[k[1]] || ["#7b2cff"])[0], cb: "#fff" }));
   const f = { brasileirao: c => /Série A/.test(c[13]), brasil: c => c[5] === "Brasil", promessas: c => c[4] <= 21, premier: c => c[13] === "Premier League", sul: c => ["Brasil", "Argentina", "Uruguai", "Colômbia"].includes(c[5]) }[deck] || (() => true);
-  return CRAQUES.filter(f).slice(0, 3).map(c => ({ n: c[0], ovr: c[6], ca: c[14], cb: c[15], cid: c[2], club: c[1] }));
+  return CRAQUES.filter(f).slice(0, 3).map(c => ({ n: c[0], pid: c[16], ovr: c[6], ca: c[14], cb: c[15], cid: c[2], club: c[1] }));
 }
 function lobbyView() {
   const st = S.settings, h = isHost(), dis = !h, m = st.mode;
   let opts = "";
-  if (m === "trunfo") opts = `<label class="f">Baralho</label><div class="decks7">${Object.entries(DECK_N).map(([k, d]) => `<button class="dk7 ${st.deck === k ? "on" : ""}" data-a="set" data-k="deck" data-v="${k}" ${dis ? "disabled" : ""}><div class="dk7a">${deckSample(k).map((c, i) => `<i style="--ca:${c.ca};--cb:${c.cb};--i:${i}">${jersey(c.ca, c.cb, c.n, "", c.club)}<b class="num">${c.ovr}</b></i>`).join("")}</div><b>${d[0]} ${d[1]}</b><small>${d[2]}</small></button>`).join("")}</div>
+  if (m === "trunfo") opts = `<label class="f">Baralho</label><div class="decks7">${Object.entries(DECK_N).map(([k, d]) => `<button class="dk7 ${st.deck === k ? "on" : ""}" data-a="set" data-k="deck" data-v="${k}" ${dis ? "disabled" : ""}><div class="dk7a">${deckSample(k).map((c, i) => `<i style="--ca:${c.ca};--cb:${c.cb};--i:${i}" ${fotoURL(c) ? `class="has-ph" data-ph` : ""}>${fotoURL(c) ? `<img class="dkph ${c.kings ? "kph" : ""}" src="${fotoURL(c)}" alt="" loading="lazy" referrerpolicy="no-referrer" ${PHFAIL}>` : ""}${jersey(c.ca, c.cb, c.n, "", c.club)}<b class="num">${c.ovr}</b></i>`).join("")}</div><b>${d[0]} ${d[1]}</b><small>${d[2]}</small></button>`).join("")}</div>
     <div class="grid2"><label class="f">Cartas no baralho${seg("size", st.size, [[24, "24"], [32, "32"], [40, "40"]], dis)}</label><label class="f">Tempo para escolher${seg("tPick", st.tPick, [[15, "15s"], [20, "20s"], [30, "30s"], [0, "Livre"]], dis)}</label>
     <label class="f">Limite de rodadas${seg("maxRounds", st.maxRounds, [[25, "25"], [40, "40"], [60, "60"], [0, "Sem limite"]], dis)}</label></div>`;
   if (m === "codinome") opts = `<label class="f">Modo do tabuleiro</label><div class="decks7 cm">${Object.entries(COD_N).map(([k, d]) => `<button class="dk7 ${st.codMode === k ? "on" : ""}" data-a="set" data-k="codMode" data-v="${k}" ${dis ? "disabled" : ""}><b>${d[0]} ${d[1]}</b><small>${d[2]}</small></button>`).join("")}</div>
@@ -215,7 +220,7 @@ function codView() {
     const keyTag = cap && !o && k != null ? `<span class="oc-key">${["Vermelho", "Azul", "Torcedor", "Gol contra"][k]}</span>` : "";
     return `<div class="oc t-${wk} ${fresh ? "intro" : ""} ${flip ? "flip" : ""} ${o ? "open " + cls : cap ? "key " + cls : ""} ${mineM ? "marked" : ""} ${who.length ? "hasmk" : ""} ${!o && canGuess ? "can" : ""}" ${!o && canGuess ? `data-a="mark" data-i="${i}"` : ""} style="animation-delay:${fresh ? i * 25 : 0}ms">
       <div class="oc-top"><span>${typ[0]}</span>${typ[1]}</div>
-      <div class="oc-med">${cid ? crestImg(cid, "oc-cr") : `<span class="oc-ic">${typ[0]}</span>`}</div>
+      ${(() => { const u = wordFoto(wk, G.wp && G.wp[i]), base = cid ? crestImg(cid, "oc-cr") : `<span class="oc-ic">${typ[0]}</span>`; return u ? `<div class="oc-med has-ph" data-ph><img class="oc-ph ${wk === "k" ? "kph" : ""}" src="${u}" alt="" loading="lazy" referrerpolicy="no-referrer" ${PHFAIL}><span class="oc-base">${base}</span></div>` : `<div class="oc-med">${base}</div>`; })()}
       <div class="oc-name"><span>${esc(w)}</span></div>${keyTag}
       ${!o && who.length ? `<div class="oc-mk">${who.map(p => `<i style="--c:${p.color}" title="${esc(p.name)}">${AV(p)}</i>`).join("")}</div>` : ""}
       ${!o && canGuess && mineM ? `<button class="oc-flip" data-a="guess" data-i="${i}">↻ Virar carta</button>` : ""}${face}</div>`;

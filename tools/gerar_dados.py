@@ -5,6 +5,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 WORLD = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "..", "..", "reconstroi-fc", "data", "world.json")
 KINGS = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, "..", "..", "kings-leilao", "src", "players.json")
 STATS = sys.argv[3] if len(sys.argv) > 3 else os.path.join(HERE, "estatisticas.json")
+TMFOTOS = sys.argv[4] if len(sys.argv) > 4 else None  # tm_fotos.json completo (opcional): atualiza tools/fotos_tm.json
 OUT = os.path.join(os.path.dirname(__file__), "..", "src")
 sys.path.insert(0, os.path.dirname(__file__))
 from listas import *
@@ -65,8 +66,8 @@ def short(n):
     parts = n.split(" ")
     return n if len(n) <= 16 else parts[-1]
 for p in by_ovr[:140]:
-    if p[2] not in br_ids: pool["mundo"].append(W(short(p[1]), "j", p[2]))
-for p in [p for p in by_ovr if p[2] in br_ids][:110]: pool["br"].append(W(short(p[1]), "j", p[2]))
+    if p[2] not in br_ids: pool["mundo"].append(W(short(p[1]), "j", p[2]) + [p[0]])
+for p in [p for p in by_ovr if p[2] in br_ids][:110]: pool["br"].append(W(short(p[1]), "j", p[2]) + [p[0]])
 for c in d["clubs"]:
     if c[2] in ("BRA1", "BRA2"): pool["br"].append(W(club_name(c[0]), "c", c[0]))
     if c[2] in ("GB1", "ES1", "IT1", "L1", "FR1", "PO1", "NL1") and c[0] in {p[2] for p in by_ovr[:900]}: pool["mundo"].append(W(club_name(c[0]), "c", c[0]))
@@ -76,7 +77,7 @@ pool["mundo"] += [W(x, "e") for x in ESTADIOS_MUNDO_COD]
 _ln = [x[0] for x in LENDAS]
 pool["lendas"] += [W(n, "l") for n in _ln if not any(o != n and o in n for o in _ln) and len(n.split()) <= 2]
 pool["resenha"] += [W(x, "t") for x in RESENHA_COD]
-pool["kings"] += [W(r[0] if len(r[0]) <= 16 else r[0].split(" ")[-1], "k") for r in KINGS_ROWS[:60]] + [W(t, "kt") for t in sorted(set(r[1] for r in KINGS_ROWS))] + [W(t, "kt") for t in KINGS_MUNDO] + [W(t, "kp") for t in KINGS_PRES]
+pool["kings"] += [W(r[0] if len(r[0]) <= 16 else r[0].split(" ")[-1], "k") + [r[0]] for r in KINGS_ROWS[:60]] + [W(t, "kt") for t in sorted(set(r[1] for r in KINGS_ROWS))] + [W(t, "kt") for t in KINGS_MUNDO] + [W(t, "kp") for t in KINGS_PRES]
 for k in pool:
     s, out = set(), []
     for w in pool[k]:
@@ -116,8 +117,20 @@ js += "const KINGS = " + json.dumps(KINGS_ROWS, ensure_ascii=False, separators=(
 js += "const FLAG = " + json.dumps(FLAG, ensure_ascii=False, separators=(",", ":")) + ";\n"
 js += "const KINGS_TEAMS = " + json.dumps(KINGS_TEAMS, ensure_ascii=False, separators=(",", ":")) + ";\n"
 js += "const COD_POOLS = " + json.dumps(pool, ensure_ascii=False, separators=(",", ":")) + ";\n"
+# ---------- fotos dos jogadores ----------
+# Transfermarkt: tools/fotos_tm.json (id -> código da foto). Kings League: tools/fotos_kings.json (nome -> caminho no CDN da Kings, tirado do Kings League Scout)
+need = sorted(set([r[16] for r in CRAQUES] + [w[3] for k in pool for w in pool[k] if w[1] == "j" and len(w) > 3]))
+FT_PATH = os.path.join(HERE, "fotos_tm.json")
+if TMFOTOS:
+    full = json.load(open(TMFOTOS, encoding="utf-8"))
+    json.dump({str(i): full[str(i)] for i in need if str(i) in full}, open(FT_PATH, "w", encoding="utf-8"), separators=(",", ":"))
+FT = json.load(open(FT_PATH, encoding="utf-8")) if os.path.exists(FT_PATH) else {}
+FK = json.load(open(os.path.join(HERE, "fotos_kings.json"), encoding="utf-8"))
+FOTOS = {"t": {str(i): FT[str(i)] for i in need if str(i) in FT}, "k": {r[0]: FK[r[0]] for r in KINGS_ROWS if r[0] in FK}}
+print("fotos", len(FOTOS["t"]), "de", len(need), "· kings", len(FOTOS["k"]), "de", len(KINGS_ROWS))
+js += "const FOTOS = " + json.dumps(FOTOS, ensure_ascii=False, separators=(",", ":")) + ";\n"
 js += "const STOP_CATS = " + json.dumps(STOP_CATS, ensure_ascii=False, separators=(",", ":")) + ";\n"
-js += 'if (typeof module !== "undefined") module.exports = { CRAQUES, KINGS, FLAG, KINGS_TEAMS, COD_POOLS, STOP_CATS };\n'
+js += 'if (typeof module !== "undefined") module.exports = { CRAQUES, KINGS, FLAG, KINGS_TEAMS, COD_POOLS, STOP_CATS, FOTOS };\n'
 open(os.path.join(OUT, "cartas.js"), "w", encoding="utf-8").write(js)
 js2 = "// GERADO por tools/gerar_dados.py. Dicionários do Stop (ficam só no servidor).\nconst STOP_DIC = " + json.dumps(DIC, ensure_ascii=False, separators=(",", ":")) + ";\n"
 js2 += 'if (typeof module !== "undefined") module.exports = { STOP_DIC };\n'
