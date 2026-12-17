@@ -126,6 +126,10 @@ if TMFOTOS:
     json.dump({str(i): full[str(i)] for i in need if str(i) in full}, open(FT_PATH, "w", encoding="utf-8"), separators=(",", ":"))
 FT = json.load(open(FT_PATH, encoding="utf-8")) if os.path.exists(FT_PATH) else {}
 FK = json.load(open(os.path.join(HERE, "fotos_kings.json"), encoding="utf-8"))
+EXT = json.load(open(os.path.join(HERE, "fotos_tm_ext.json"), encoding="utf-8")) if os.path.exists(os.path.join(HERE, "fotos_tm_ext.json")) else {"png": [], "none": []}
+for i in EXT["none"]: FT.pop(i, None)
+for i in EXT["png"]:
+    if i in FT: FT[i] = FT[i] + ".png"
 FOTOS = {"t": {str(i): FT[str(i)] for i in need if str(i) in FT}, "k": {r[0]: FK[r[0]] for r in KINGS_ROWS if r[0] in FK}}
 print("fotos", len(FOTOS["t"]), "de", len(need), "· kings", len(FOTOS["k"]), "de", len(KINGS_ROWS))
 js += "const FOTOS = " + json.dumps(FOTOS, ensure_ascii=False, separators=(",", ":")) + ";\n"

@@ -12,7 +12,7 @@ const POSN = { GOL: "Goleiro", ZAG: "Zagueiro", LD: "Lateral-direito", LE: "Late
 function crestImg(cid, cls) { return cid ? `<img class="crimg ${cls || ""}" src="https://tmssl.akamaized.net/images/wappen/head/${cid}.png" alt="" loading="lazy" onerror="this.style.display='none'">` : ""; }
 /* fotos dos jogadores: Transfermarkt (craques) e CDN da Kings League (fotos do Kings League Scout) */
 const KCDN = "https://kingsleague-cdn.kama.football/account/production/";
-function fotoURL(c) { if (typeof FOTOS === "undefined" || !c) return ""; if (c.kings) return FOTOS.k[c.n] ? KCDN + FOTOS.k[c.n] : ""; return c.pid && FOTOS.t[c.pid] ? `https://img.a.transfermarkt.technology/portrait/big/${c.pid}-${FOTOS.t[c.pid]}.jpg` : ""; }
+function fotoURL(c) { if (typeof FOTOS === "undefined" || !c) return ""; if (c.kings) return FOTOS.k[c.n] ? KCDN + FOTOS.k[c.n] : ""; return c.pid && FOTOS.t[c.pid] ? `https://img.a.transfermarkt.technology/portrait/big/${c.pid}-${FOTOS.t[c.pid]}${String(FOTOS.t[c.pid]).includes(".") ? "" : ".jpg"}` : ""; }
 function wordFoto(kind, ref) { if (!ref) return ""; return kind === "k" ? fotoURL({ kings: 1, n: ref }) : kind === "j" ? fotoURL({ pid: ref }) : ""; }
 const PHFAIL = `onerror="var a=this.closest('[data-ph]');if(a)a.classList.remove('has-ph');this.remove()"`;
 function flagImg(nat, cls) { const c = (FLAG[nat] || "").toLowerCase(); return c ? `<img class="flg ${cls || ""}" src="https://flagcdn.com/w40/${c}.png" alt="${esc(nat)}" title="${esc(nat)}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('b'),{className:'flgt',textContent:'${esc(c.slice(-2).toUpperCase())}'}))">` : ""; }
