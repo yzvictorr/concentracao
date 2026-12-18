@@ -95,10 +95,10 @@ function cardHTML(c, o) {
 /* ---------- moldura ---------- */
 function topBar() {
   const mob = isMobile();
-  const code = S ? `<span class="chip">${mob ? "" : "Sala "}<b>${esc(S.code)}</b>${mob ? "" : `<button class="btn sm ghost icb" data-a="copy">${ic("link")} Link</button>`}</span>` : "";
+  const code = S ? `<span class="chip">${mob ? "" : "Sala "}<b>${codeTxt(S.code)}</b>${mob ? "" : `<button class="btn sm ghost icb" data-a="copy">${ic("link")} Link</button>`}</span>` : "";
   const mode = S && S.phase !== "lobby" && S.g ? `<span class="chip mchip">${MODES[S.g.kind].ic} ${mob ? "" : MODES[S.g.kind].n}</span>` : "";
   return `<header class="top"><div class="wrap"><div class="brand" data-a="home">${LOGO}${S && mob ? "" : `<span class="bname">Concentração</span>`}</div>${code}${mode}<span class="spacer"></span>
-    <button class="btn sm ghost icb" data-a="mute">${ic(UI.mute ? "mute" : "sound")}</button><button class="btn sm ghost icb" data-a="rules">${ic("help")}${mob ? "" : " Regras"}</button>
+    <button class="btn sm ghost icb ${UI.streamer ? "on" : ""}" data-a="streamer" title="Modo streamer (esconde o código da sala)">${ico(UI.streamer ? "olhox" : "olho")}</button><button class="btn sm ghost icb" data-a="mute">${ic(UI.mute ? "mute" : "sound")}</button><button class="btn sm ghost icb" data-a="rules">${ic("help")}${mob ? "" : " Regras"}</button>
     ${S ? `<button class="btn sm ${UI.leaveAsk ? "red" : "ghost"} icb" data-a="leave">${ic("exit")}${UI.leaveAsk ? " Sair mesmo?" : mob ? "" : " Sair"}</button>` : ""}</div></header>`;
 }
 function room() {
@@ -107,14 +107,17 @@ function room() {
   if (S.phase === "final") return spect + finalView();
   const v = S.g.kind === "trunfo" ? trunfoView() : S.g.kind === "codinome" ? codView() : stopView();
   const host = isHost() ? `<div class="row"><button class="btn sm ghost" data-a="endgame">${UI.endAsk ? "Encerrar mesmo?" : "Encerrar partida"}</button></div>` : "";
-  return spect + `<div class="gside g-${S.g.kind}"><div class="col gmain">${v}</div><aside class="col">${sidePanel()}${host}</aside></div>`;
+  const stepKey = S.g.kind + S.g.round + S.g.step; if (UI.mtKey !== stepKey) { if (UI.mtKey && UI.mt === "placar") UI.mt = "jogo"; UI.mtKey = stepKey; }
+  const mt = UI.mt || "jogo", unread = chatUnread();
+  const nav = `<nav class="bnav">${[["jogo", "Jogo", S.g.kind === "stop" ? "relogio" : S.g.kind === "codinome" ? "alvo" : "cartas"], ["placar", "Placar", "taca"], ["chat", "Resenha", "balao"]].map(([k, n, i]) => `<button class="${mt === k ? "on" : ""}" data-a="mt" data-k="${k}">${ico(i)}<span>${n}</span>${k === "chat" && unread && mt !== "chat" ? `<em class="nb">${unread}</em>` : ""}</button>`).join("")}</nav>`;
+  return spect + `<div class="gside g-${S.g.kind} mt-${mt}"><div class="col gmain">${v}</div><aside class="col">${sidePanel()}<div class="mt-placar">${host}</div></aside></div>` + nav;
 }
 function sidePanel() {
   const G = S.g;
   let score = "";
   if (G.kind === "codinome") score = [0, 1].map(tm => `<div class="card col teamcard" style="--c:${TEAM[tm].c}"><div class="row"><span class="tjs">${jersey(TEAM[tm].c, "#fff", "", tm ? "2" : "1")}</span><h3>Time ${TEAM[tm].n}</h3><span class="spacer"></span><div class="left"><b class="num">${G.left[tm]}</b><small>faltam</small></div></div><div class="people">${S.players.filter(p => p.team === tm).map(p => `<div>${tag(p.pid)}${p.cap ? `<span class="pill">🔎 olheiro</span>` : ""}</div>`).join("")}</div></div>`).join("");
   else { const rk = S.players.slice().sort((a, b) => (G.kind === "trunfo" ? (G.counts[b.pid] || 0) - (G.counts[a.pid] || 0) : b.pts - a.pts)); score = `<div class="card col"><h3>${G.kind === "trunfo" ? "Cartas na mão" : "Placar"}</h3><div class="board">${rk.map((p, i) => `<div class="${p.pid === MYPID ? "mine" : ""} ${online(p.pid) ? "" : "off"}"><span class="pos num">${i + 1}</span>${tag(p.pid)}<span class="spacer"></span><b class="num">${G.kind === "trunfo" ? (G.counts[p.pid] || 0) : p.pts}</b></div>`).join("")}</div>${G.kind === "trunfo" && G.potN ? `<span class="small muted">Monte: ${G.potN} ${G.potN === 1 ? "carta" : "cartas"}</span>` : ""}</div>`; }
-  return score + chatBox();
+  return `<div class="mt-placar col">${score}</div><div class="mt-chat col">${chatBox()}</div>`;
 }
 
 /* ---------- início ---------- */
@@ -124,7 +127,7 @@ function posterArt(k) {
   return `<div class="pa-stop"><div class="led"><b>M</b></div><div class="pa-ans"><span>⚽ Messi</span><span>🏟️ Maracanã</span><span>🛡️ Milan</span><span class="ok">+15</span></div></div>`;
 }
 function inviteView() {
-  return `<section class="invwrap"><div class="card col play invcard" id="jogar"><span class="kick">Você foi convidado</span><h2>Sala <b class="num">${esc(UI.invite)}</b></h2><label class="f" for="nm">Seu nome<input type="text" id="nm" maxlength="16" value="${esc(UI.name)}" placeholder="Ex.: Igão" autocomplete="off" enterkeyhint="go"></label><div class="f">Sua camisa${kitPicker(store("ar_av"), UI.name)}</div><input type="hidden" id="code" value="${esc(UI.invite)}"><button class="btn gold big" data-a="join">Entrar na sala</button><div class="err">${esc(UI.err)}</div><button class="btn sm ghost" data-a="noinv">Ver o jogo ou criar outra sala</button></div></section>`;
+  return `<section class="invwrap"><div class="card col play invcard" id="jogar"><span class="kick">Você foi convidado</span><h2>Sala <b class="num">${codeTxt(UI.invite)}</b></h2><label class="f" for="nm">Seu nome<input type="text" id="nm" maxlength="16" value="${esc(UI.name)}" placeholder="Ex.: Igão" autocomplete="off" enterkeyhint="go"></label><div class="f">Sua camisa${kitPicker(store("ar_av"), UI.name)}</div><input type="hidden" id="code" value="${esc(UI.invite)}"><button class="btn gold big" data-a="join">Entrar na sala</button><div class="err">${esc(UI.err)}</div><button class="btn sm ghost" data-a="noinv">Ver o jogo ou criar outra sala</button></div></section>`;
 }
 function homeView() {
   if (UI.invite && !NET.code) return inviteView();
@@ -136,13 +139,13 @@ function homeView() {
       <div class="hstats"><div><b class="num">${CRAQUES.length + KINGS.length}</b><span>cartas de jogadores</span></div><div><b class="num">${STOP_CATS.length}</b><span>temas no Stop</span></div><div><b class="num">12</b><span>pessoas por sala</span></div></div></div>
     <div class="h7art" aria-hidden="true"><div class="lamp"></div><div class="table">${[CRAQUES[1], CRAQUES[0], CRAQUES[3]].map((c, i) => `<div class="hc hc${i}">${cardHTML({ n: c[0], pid: c[16], club: c[1], cid: c[2], pos: c[3], age: c[4], nat: c[5], ovr: c[6], pot: c[7], val: c[8], tit: c[9], intl: 0, pe: c[10], ts: c[12], liga: c[13], ca: c[14], cb: c[15], code: i === 1 ? "ST" : ["2A", "", "5C"][i], st: i === 1 }, { only: "ovr" })}</div>`).join("")}</div></div></section>
   <div class="posters">${Object.entries(MODES).map(([k, m]) => `<div class="poster p-${k}"><div class="p-art">${posterArt(k)}</div><div class="p-txt"><span class="kick">${m.tag}</span><b>${m.ic} ${m.n}</b><span>${m.d}</span></div></div>`).join("")}</div>
-  ${UI.invite ? `<div class="flash invite" style="margin-top:18px">${ico("casa")} Você foi convidado para a sala <b>${esc(UI.invite)}</b>. Coloque seu nome e clique em <b>Entrar</b>.</div>` : ""}
+  ${UI.invite ? `<div class="flash invite" style="margin-top:18px">${ico("casa")} Você foi convidado para a sala <b>${codeTxt(UI.invite)}</b>. Coloque seu nome e clique em <b>Entrar</b>.</div>` : ""}
   <div class="card col play" id="jogar" style="margin-top:22px">
     <div class="row"><span class="pi">${ico("casa")}</span><div><h3>Entrar na concentração</h3><span class="muted small">Crie uma sala, mande o link e escolham o jogo lá dentro.</span></div></div>
     <div class="grid2"><label class="f" for="nm">Seu nome<input type="text" id="nm" maxlength="16" value="${esc(UI.name)}" placeholder="Ex.: Igão" autocomplete="off"></label>
     <div class="f">Sua camisa${kitPicker(store("ar_av"), UI.name)}</div></div>
-    ${window.CG_SERVER ? `<div class="row"><button class="btn gold big" data-a="create">Criar sala</button><span class="muted small">ou</span><input type="text" id="code" maxlength="4" placeholder="Código" value="${esc(UI.invite)}" style="max-width:130px;text-transform:uppercase" autocomplete="off"><button class="btn big" data-a="join">Entrar</button></div>
-    ${rooms().length ? `<div class="row"><span class="small muted">Voltar para:</span>${rooms().slice(0, 3).map(r => `<button class="btn sm" data-a="rejoin" data-k="${esc(r.code)}">Sala ${esc(r.code)}</button>`).join("")}</div>` : ""}`
+    ${window.CG_SERVER ? `<div class="row"><button class="btn gold big" data-a="create">Criar sala</button><span class="muted small">ou</span><input type="${UI.streamer ? "password" : "text"}" id="code" maxlength="4" placeholder="Código" value="${esc(UI.invite)}" style="max-width:130px;text-transform:uppercase" autocomplete="off"><button class="btn big" data-a="join">Entrar</button></div>
+    ${rooms().length ? `<div class="row"><span class="small muted">Voltar para:</span>${rooms().slice(0, 3).map(r => `<button class="btn sm" data-a="rejoin" data-k="${esc(r.code)}">Sala ${codeTxt(r.code)}</button>`).join("")}</div>` : ""}`
     : `<div class="warn">O servidor das salas ainda não foi configurado nesta versão (arquivo <b>config.js</b>).</div>`}
     <div class="err">${esc(UI.err)}</div></div>`;
 }
@@ -175,7 +178,7 @@ function lobbyView() {
     <div class="scorehelp"><span><b>15</b> só você acertou o tema</span><span><b>10</b> resposta só sua, mas outros também acertaram</span><span><b>5</b> resposta igual à de alguém</span></div>
     <span class="small muted">O jogo confere sozinho cada resposta numa lista com milhares de nomes. Ninguém vê o que os outros escreveram: no fim da rodada aparece só o total de cada um.</span>`;
   const can = m === "codinome" ? [0, 1].every(tm => S.players.filter(p => p.team === tm).length >= 2) : S.players.length >= 2;
-  return `<section class="banner lob"><div><span class="kick">Sala de espera</span><h2>Sala ${esc(S.code)}</h2><p>Manda o link pros amigos: quem abrir entra direto na sala.</p></div><div class="row bx"><button class="btn sm gold icb" data-a="copy">${ic("link")} ${isMobile() ? "Enviar link" : "Copiar link da sala"}</button><button class="btn sm icb" data-a="qr">${ic("qr")} QR code</button><span class="pill">${S.players.length}/12 jogadores</span></div></section>${dicaBox()}
+  return `<section class="banner lob"><div><span class="kick">Sala de espera</span><h2>Sala ${codeTxt(S.code)}</h2><p>Manda o link pros amigos: quem abrir entra direto na sala.</p></div><div class="row bx"><button class="btn sm gold icb" data-a="copy">${ic("link")} ${isMobile() ? "Enviar link" : "Copiar link da sala"}</button><button class="btn sm icb" data-a="qr">${ic("qr")} QR code</button><span class="pill">${S.players.length}/12 jogadores</span></div></section>${dicaBox()}
   <div class="side"><div class="col">
     <div class="card col"><div class="row"><h3>Qual jogo?</h3>${h ? "" : `<span class="muted small">(o anfitrião escolhe)</span>`}</div>
       <div class="modepick3">${Object.entries(MODES).map(([k, x]) => `<button class="mp3 p-${k} ${m === k ? "on" : ""}" data-a="set" data-k="mode" data-v="${k}" ${dis ? "disabled" : ""}><div class="mp-art">${posterArt(k)}</div><b>${x.ic} ${x.n}</b><small>${x.d}</small></button>`).join("")}</div></div>
@@ -277,4 +280,6 @@ function effects(prev) {
   if (G.kind === "codinome") { const n = G.open.filter(Boolean).length, pn = PG.open.filter(Boolean).length; if (n > pn) { const i = G.open.findIndex((o, k) => o && !PG.open[k]); const k = G.key[i]; (k === 3 ? SFX.bad : k === (me() ? me().team : -1) ? SFX.win : SFX.flip)(); } if (G.turn !== PG.turn) SFX.turn(); }
   if (G.kind === "stop") { if (G.stopBy && !PG.stopBy) SFX.whistle(); if (G.round !== PG.round) SFX.turn(); if (G.step === "score" && PG.step !== "score") SFX.win(); }
 }
+// mensagens novas desde a última vez que a aba Resenha ficou aberta
+function chatUnread() { const n = (S.chat || []).length; if (UI.mt === "chat" || !isMobile()) { UI.chatSeen = n; return 0; } if (UI.chatSeen == null) UI.chatSeen = n; return Math.max(0, n - UI.chatSeen); }
 function chatBox() { return `<div class="card chat col"><h3>Resenha</h3><div class="msgs">${(S.chat || []).map(c => `<div><b style="color:${c.c}">${esc(c.n)}:</b> ${esc(c.txt)}</div>`).join("") || `<span class="muted small">Ninguém falou nada ainda.</span>`}</div><div class="row"><input type="text" id="chatin" maxlength="200" placeholder="Mensagem" style="flex:1" autocomplete="off"><button class="btn sm" data-a="chat">Enviar</button></div></div>`; }

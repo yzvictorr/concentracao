@@ -1,6 +1,8 @@
 
 /* ---------- ícones desenhados (traço único, 24×24) no lugar dos emojis ---------- */
 const ICO = {
+  olho: '<path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  olhox: '<path d="M3 3l18 18M10.6 6.1c.5-.1.9-.1 1.4-.1 6.4 0 10 6 10 6a17 17 0 0 1-3 3.6M6.6 6.7A16.6 16.6 0 0 0 2 12s3.6 6.5 10 6.5c1.8 0 3.3-.5 4.6-1.2M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
   bola: '<circle cx="12" cy="12" r="9"/><path d="M12 7.6l3.5 2.5-1.3 4.1H9.8l-1.3-4.1z"/><path d="M12 7.6V3.2M15.5 10.1l4.2-1.4M14.2 14.2l2.6 3.6M9.8 14.2l-2.6 3.6M8.5 10.1L4.3 8.7"/>',
   chuteira: '<path d="M3 15.5V9.5h4.5l1.5 2h3.5l2-1.5h1.5c2.5 0 5 1.5 5 4v1.5z"/><path d="M3 15.5v1.5h18v-1.5M6.5 17v2.2M10.5 17v2.2M14.5 17v2.2M18.5 17v2.2M10 9.5l1.2-1.8M13 10l1.2-1.8"/>',
   celular: '<rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M10.5 18.2h3"/>',
@@ -116,7 +118,9 @@ function setApp(html, root) {
 }
 
 let S = null;
-const UI = { name: store("ar_name") || "", err: "", invite: "", rules: false, mute: !!store("ar_mute"), leaveAsk: false, draft: {}, mode: "trunfo" };
+// modo streamer: esconde o código da sala na tela
+function codeTxt(c) { return UI.streamer ? "••••" : esc(c); }
+const UI = { streamer: !!store("ar_streamer"), name: store("ar_name") || "", err: "", invite: "", rules: false, mute: !!store("ar_mute"), leaveAsk: false, draft: {}, mode: "trunfo" };
 const NET = { ws: null, code: null, seq: Date.now(), queue: [], tries: 0, hb: null, off: 0, joined: false };
 
 function me() { return S ? S.players.find(p => p.pid === MYPID) : null; }
@@ -159,8 +163,9 @@ function onSrv(m) {
     rememberRoom(); render(); effects(prev);
   }
 }
-function rooms() { try { return JSON.parse(store("ar_rooms") || "[]").filter(r => Date.now() - r.t < 2 * 864e5); } catch (e) { return []; } }
-function rememberRoom() { if (!S || !me()) return; const L = rooms().filter(r => r.code !== S.code); L.unshift({ code: S.code, t: Date.now() }); store("ar_rooms", JSON.stringify(L.slice(0, 4))); }
+function rooms() { try { return JSON.parse(store("ar_rooms") || "[]").filter(r => Date.now() - r.t < 864e5).slice(0, 1); } catch (e) { return []; } }
+// só guarda a sala que ainda está rolando; partida encerrada sai da lista de "voltar"
+function rememberRoom() { if (!S || !me()) return; if (S.phase === "final") { if (rooms().some(r => r.code === S.code)) store("ar_rooms", JSON.stringify(rooms().filter(r => r.code !== S.code))); return; } store("ar_rooms", JSON.stringify([{ code: S.code, t: Date.now() }])); }
 function leaveRoom() { UI.invite = ""; if (NET.ws && S && S.phase === "lobby" && me()) act({ t: "leave" }); if (NET.ws) { srvSend({ t: "bye" }); try { NET.ws.close(); } catch (e) { } } NET.ws = null; NET.code = null; NET.joined = false; NET.queue = []; S = null; store("ar_last", null); history.replaceState(null, "", location.pathname); render(); }
 function newCode() { const A = "ABCDEFGHJKLMNPQRSTUVWXYZ"; let c = ""; for (let i = 0; i < 4; i++) c += A[Math.floor(Math.random() * A.length)]; return c; }
 function roomLink(code) { return location.origin + location.pathname + "?sala=" + code; }
@@ -193,7 +198,7 @@ function render() {
   const ch2 = document.querySelector(".chat .msgs"); if (ch2 && atBottom) ch2.scrollTop = ch2.scrollHeight;
   clocks();
 }
-function qrModal() { return `<div class="modal" data-a="qrclose"><div class="mbox qrbox" data-stop="1"><button class="btn sm ghost mx" data-a="qrclose">${ic("x")}</button><h3>Aponte a câmera</h3><div id="qrc" class="qrc"><span class="muted">Gerando…</span></div><b class="qrcode num">${esc(S.code)}</b></div></div>`; }
+function qrModal() { return `<div class="modal" data-a="qrclose"><div class="mbox qrbox" data-stop="1"><button class="btn sm ghost mx" data-a="qrclose">${ic("x")}</button><h3>Aponte a câmera</h3><div id="qrc" class="qrc"><span class="muted">Gerando…</span></div><b class="qrcode num">${codeTxt(S.code)}</b></div></div>`; }
 function drawQR() {
   const go = () => { const el = $("#qrc"); if (!el || !window.qrcode) return; const q = qrcode(0, "M"); q.addData(roomLink(S.code)); q.make(); el.innerHTML = q.createSvgTag({ cellSize: 8, margin: 2, scalable: true }); };
   if (window.qrcode) return go();
@@ -219,6 +224,8 @@ document.addEventListener("click", e => {
     case "home": return;
     case "rules": UI.rules = true; return r(); case "rulesclose": UI.rules = false; return r();
     case "qr": UI.qr = true; return r(); case "qrclose": UI.qr = false; return r();
+    case "streamer": UI.streamer = !UI.streamer; store("ar_streamer", UI.streamer ? "1" : null); toast(UI.streamer ? "Modo streamer ligado: o código da sala fica escondido." : "Modo streamer desligado."); render(); break;
+    case "mt": UI.mt = k; window.scrollTo({ top: 0 }); render(); break;
     case "mute": UI.mute = !UI.mute; store("ar_mute", UI.mute ? "1" : null); return r();
     case "copy": return copyLink();
     case "noinv": UI.invite = ""; UI.err = ""; history.replaceState(null, "", location.pathname); return render();
