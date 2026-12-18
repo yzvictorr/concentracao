@@ -131,14 +131,14 @@ function homeView() {
   return `<section class="hero7"><div class="h7txt">
       <span class="kick">A resenha antes do jogo</span>
       <h1>Concen<em>tração</em></h1>
-      <p>A noite antes do jogo é na concentração: elenco reunido, cartas na mesa e muita zoeira. Três jogos de futebol para jogar online com os amigos, cada um no próprio celular.</p>
+      <p>Véspera de jogo, todo mundo no hotel e ninguém com sono. Escolhe um dos três jogos abaixo, manda o link no grupo e cada um joga do próprio celular.</p>
       <div class="row hcta"><a class="btn gold big" href="#jogar">Criar uma sala</a><button class="btn big" data-a="rules">Como funciona</button></div>
       <div class="hstats"><div><b class="num">${CRAQUES.length + KINGS.length}</b><span>cartas de jogadores</span></div><div><b class="num">${STOP_CATS.length}</b><span>temas no Stop</span></div><div><b class="num">12</b><span>pessoas por sala</span></div></div></div>
     <div class="h7art" aria-hidden="true"><div class="lamp"></div><div class="table">${[CRAQUES[1], CRAQUES[0], CRAQUES[3]].map((c, i) => `<div class="hc hc${i}">${cardHTML({ n: c[0], pid: c[16], club: c[1], cid: c[2], pos: c[3], age: c[4], nat: c[5], ovr: c[6], pot: c[7], val: c[8], tit: c[9], intl: 0, pe: c[10], ts: c[12], liga: c[13], ca: c[14], cb: c[15], code: i === 1 ? "ST" : ["2A", "", "5C"][i], st: i === 1 }, { only: "ovr" })}</div>`).join("")}</div></div></section>
   <div class="posters">${Object.entries(MODES).map(([k, m]) => `<div class="poster p-${k}"><div class="p-art">${posterArt(k)}</div><div class="p-txt"><span class="kick">${m.tag}</span><b>${m.ic} ${m.n}</b><span>${m.d}</span></div></div>`).join("")}</div>
-  ${UI.invite ? `<div class="flash invite" style="margin-top:18px">🎟️ Você foi convidado para a sala <b>${esc(UI.invite)}</b>. Coloque seu nome e clique em <b>Entrar</b>.</div>` : ""}
+  ${UI.invite ? `<div class="flash invite" style="margin-top:18px">${ico("casa")} Você foi convidado para a sala <b>${esc(UI.invite)}</b>. Coloque seu nome e clique em <b>Entrar</b>.</div>` : ""}
   <div class="card col play" id="jogar" style="margin-top:22px">
-    <div class="row"><span class="pi">🛏️</span><div><h3>Entrar na concentração</h3><span class="muted small">Crie uma sala, mande o link e escolham o jogo lá dentro.</span></div></div>
+    <div class="row"><span class="pi">${ico("casa")}</span><div><h3>Entrar na concentração</h3><span class="muted small">Crie uma sala, mande o link e escolham o jogo lá dentro.</span></div></div>
     <div class="grid2"><label class="f" for="nm">Seu nome<input type="text" id="nm" maxlength="16" value="${esc(UI.name)}" placeholder="Ex.: Igão" autocomplete="off"></label>
     <div class="f">Sua camisa${kitPicker(store("ar_av"), UI.name)}</div></div>
     ${window.CG_SERVER ? `<div class="row"><button class="btn gold big" data-a="create">Criar sala</button><span class="muted small">ou</span><input type="text" id="code" maxlength="4" placeholder="Código" value="${esc(UI.invite)}" style="max-width:130px;text-transform:uppercase" autocomplete="off"><button class="btn big" data-a="join">Entrar</button></div>
@@ -175,7 +175,7 @@ function lobbyView() {
     <div class="scorehelp"><span><b>15</b> só você acertou o tema</span><span><b>10</b> resposta só sua, mas outros também acertaram</span><span><b>5</b> resposta igual à de alguém</span></div>
     <span class="small muted">O jogo confere sozinho cada resposta numa lista com milhares de nomes. Ninguém vê o que os outros escreveram: no fim da rodada aparece só o total de cada um.</span>`;
   const can = m === "codinome" ? [0, 1].every(tm => S.players.filter(p => p.team === tm).length >= 2) : S.players.length >= 2;
-  return `<section class="banner lob"><div><span class="kick">Sala de espera</span><h2>Sala ${esc(S.code)}</h2><p>Manda o link pros amigos: quem abrir entra direto na sala.</p></div><div class="row bx"><button class="btn sm gold icb" data-a="copy">${ic("link")} ${isMobile() ? "Enviar link" : "Copiar link da sala"}</button><button class="btn sm icb" data-a="qr">${ic("qr")} QR code</button><span class="pill">${S.players.length}/12 jogadores</span></div></section>
+  return `<section class="banner lob"><div><span class="kick">Sala de espera</span><h2>Sala ${esc(S.code)}</h2><p>Manda o link pros amigos: quem abrir entra direto na sala.</p></div><div class="row bx"><button class="btn sm gold icb" data-a="copy">${ic("link")} ${isMobile() ? "Enviar link" : "Copiar link da sala"}</button><button class="btn sm icb" data-a="qr">${ic("qr")} QR code</button><span class="pill">${S.players.length}/12 jogadores</span></div></section>${dicaBox()}
   <div class="side"><div class="col">
     <div class="card col"><div class="row"><h3>Qual jogo?</h3>${h ? "" : `<span class="muted small">(o anfitrião escolhe)</span>`}</div>
       <div class="modepick3">${Object.entries(MODES).map(([k, x]) => `<button class="mp3 p-${k} ${m === k ? "on" : ""}" data-a="set" data-k="mode" data-v="${k}" ${dis ? "disabled" : ""}><div class="mp-art">${posterArt(k)}</div><b>${x.ic} ${x.n}</b><small>${x.d}</small></button>`).join("")}</div></div>
