@@ -296,6 +296,15 @@ document.addEventListener("click", e => {
     case "qguess": { const el = document.getElementById("qg"); const v = el ? el.value.trim() : ""; if (!v) return; el.value = ""; return act({ t: "qguess", txt: v }); }
     case "qask": { const el = document.getElementById("qa"); const v = el ? el.value.trim() : ""; if (v.length < 3) return; el.value = ""; return act({ t: "qask", txt: v }); }
     case "qans": return act({ t: "qans", v: k });
+    case "esphide": UI.espHide = !UI.espHide; return r();
+    case "espto": UI.espTo = k; render(); { const q = document.getElementById("eq"); if (q) q.focus(); } return;
+    case "eask": { const el = document.getElementById("eq"); const v = el ? el.value.trim() : ""; if (v.length < 3 || !UI.espTo) return; el.value = ""; const to = UI.espTo; UI.espTo = null; return act({ t: "eask", to, txt: v }); }
+    case "eans": { const el = document.getElementById("ea"); const v = el ? el.value.trim() : ""; if (!v) return; el.value = ""; return act({ t: "eans", txt: v }); }
+    case "eacc": return act({ t: "eacc", who: k });
+    case "evote": return act({ t: "evote", v: k === "1" ? 1 : 0 });
+    case "efv": return act({ t: "efv", who: k });
+    case "espx": { UI.espX = UI.espX || {}; const R = UI.espX[S.g.round] = UI.espX[S.g.round] || {}; R[k] = !R[k]; return r(); }
+    case "eguess": { if (UI.espG !== k) { UI.espG = k; toast("Toque de novo em " + LOCAIS[+k].n + " para confirmar o chute"); return; } UI.espG = null; return act({ t: "eguess", i: +k }); }
     case "qskip": return act({ t: "qskip" });
     case "next": return act({ t: "next" });
   }
@@ -308,6 +317,8 @@ document.addEventListener("input", e => {
 });
 document.addEventListener("keydown", e => {
   if (e.key === "Enter" && e.target.id === "chatin") { e.preventDefault(); document.querySelector('[data-a="chat"]').click(); }
+  if (e.key === "Enter" && e.target.id === "eq") { e.preventDefault(); const b = document.querySelector('[data-a="eask"]'); if (b) b.click(); }
+  if (e.key === "Enter" && e.target.id === "ea") { e.preventDefault(); const b = document.querySelector('[data-a="eans"]'); if (b) b.click(); }
   if (e.key === "Enter" && e.target.id === "qa") { e.preventDefault(); const b = document.querySelector('[data-a="qask"]'); if (b) b.click(); }
   if (e.key === "Enter" && e.target.id === "qg") { e.preventDefault(); const b = document.querySelector('[data-a="qguess"]'); if (b) b.click(); }
   if (e.key === "Enter" && e.target.id === "cw") { e.preventDefault(); document.querySelector('[data-a="clue"]').click(); }
@@ -430,6 +441,7 @@ function revealKey() {
   if (G.kind === "codinome") return "c" + (G.open || []).filter(Boolean).length;
   if (G.kind === "quem") return "q" + G.round + ":" + (G.guesses || []).length + (G.step === "reveal" ? "r" : "");
   if (G.kind === "stop") return G.step === "score" ? "s" + G.round : "";
+  if (G.kind === "espiao") return G.step === "reveal" ? "e" + G.round : "";
   return "";
 }
 function vezTxt() {
@@ -437,6 +449,10 @@ function vezTxt() {
   const V = (p, txt, dl) => p && p.pid !== MYPID ? { who: p.name, txt, av: AV(p), c: p.color, dl } : null;
   if (G.kind === "trunfo" && G.step === "pick") return V(pl(G.chooser), "está escolhendo o atributo", G.dl);
   if (G.kind === "quem" && G.step === "ask" && !G.q) return V(pl(G.guesser), "está pensando na próxima pergunta", G.dl);
+  if (G.kind === "espiao" && G.step === "talk" && !G.acc) {
+    if (G.q && G.q.to !== MYPID) return V(pl(G.q.to), "está respondendo a pergunta", G.q.dl);
+    if (!G.q && G.asker !== MYPID) return V(pl(G.asker), "está escolhendo a quem perguntar", G.dl);
+  }
   if (G.kind === "codinome") {
     const m = me(), T = TEAM[G.turn] || { n: "" };
     if (G.step === "clue") { const cap = S.players.find(p => p.team === G.turn && p.cap); return cap && cap.pid !== MYPID ? { who: cap.name, txt: `(capitão ${T.n}) está pensando na dica`, av: AV(cap), c: T.c, dl: G.dl } : null; }

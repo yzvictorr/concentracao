@@ -736,6 +736,59 @@ h1.hlogo svg.marca{width:min(520px,100%)}
 .brand svg{border-radius:22%}
 
 :root{--acc:#b18cff;--acc2:#ffc94a;--tick:"CONCENTRAÇÃO ★ SUPER TRUNFO ★ OLHEIRO ★ STOP DA BOLA ★ A RESENHA ANTES DO JOGO ★ CONCENTRAÇÃO ★ SUPER TRUNFO ★ OLHEIRO ★ STOP DA BOLA ★ A RESENHA ANTES DO JOGO ★ CONCENTRAÇÃO ★ SUPER TRUNFO ★ OLHEIRO ★ STOP DA BOLA ★ A RESENHA ANTES DO JOGO ★ CONCENTRAÇÃO ★ SUPER TRUNFO ★ OLHEIRO ★ STOP DA BOLA ★ A RESENHA ANTES DO JOGO ★ CONCENTRAÇÃO ★ SUPER TRUNFO ★ OLHEIRO ★ STOP DA BOLA ★ A RESENHA ANTES DO JOGO ★ CONCENTRAÇÃO ★ SUPER TRUNFO ★ OLHEIRO ★ STOP DA BOLA ★ A RESENHA ANTES DO JOGO ★ CONCENTRAÇÃO ★ SUPER TRUNFO ★ OLHEIRO ★ STOP DA BOLA ★ A RESENHA ANTES DO JOGO ★ CONCENTRAÇÃO ★ SUPER TRUNFO ★ OLHEIRO ★ STOP DA BOLA ★ A RESENHA ANTES DO JOGO ★ ";--wm:"CONCENTRAÇÃO"}
+
+/* ---------- Espião no Estádio ---------- */
+.eboard{display:flex;flex-direction:column;gap:14px}
+.egrid2{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:16px}
+@media (max-width:860px){.egrid2{grid-template-columns:1fr}}
+.ecard{--c:#1f7a52;position:relative;overflow:hidden;border-radius:22px;padding:26px 22px 20px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;cursor:pointer;color:#fff;
+  background:radial-gradient(circle at 50% 0%,color-mix(in srgb,var(--c) 85%,#fff 15%),color-mix(in srgb,var(--c) 70%,#000) 70%);box-shadow:0 20px 44px rgba(0,0,0,.45),inset 0 0 0 2px rgba(255,255,255,.18);animation:flip3d .8s cubic-bezier(.2,.75,.25,1) both}
+.ecard::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(255,255,255,.05) 0 10px,transparent 10px 20px);pointer-events:none}
+.ecard::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.22) 47%,transparent 60%);background-size:250% 100%;animation:holo 4s ease-in-out infinite;pointer-events:none}
+.ecard .kick{background:rgba(0,0,0,.35)!important;color:#fff!important}
+.ecard .eic{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.14);box-shadow:inset 0 0 0 3px rgba(255,255,255,.35)}
+.ecard .eic .ico{width:56px;height:56px;color:#fff!important}
+.ecard b{font:900 clamp(22px,3vw,30px)/1.1 var(--display);letter-spacing:.01em;text-shadow:0 2px 0 rgba(0,0,0,.3)}
+.ecard small{font-size:15px;opacity:.95}.ecard small strong{font-size:17px}
+.ecard em{opacity:.6;font-style:normal}
+.ecard.hid>*:not(.kick):not(em){filter:blur(14px);opacity:.3}
+.ecard.spy{--c:#7a1020;background:radial-gradient(circle at 50% 0%,#3a0d16,#120408 75%)}
+.ecard.spy .eic{background:rgba(255,77,97,.18);box-shadow:inset 0 0 0 3px #ff4d61,0 0 30px rgba(255,77,97,.45)}
+.ecard.spy .eic .ico{color:#ff4d61!important}
+.ecard.spy b{color:#ff4d61;letter-spacing:.06em}
+.ecard.spywin{--c:#7a1020}.ecard .espav{width:96px;height:96px;border-radius:50%;background:#fff;display:grid;place-items:center;overflow:hidden;box-shadow:0 0 0 4px rgba(255,255,255,.4)}.ecard .espav svg{width:84%;height:84%}
+.eloc2{display:flex;align-items:center;gap:8px;margin-top:6px;padding:6px 14px;border-radius:30px;background:rgba(0,0,0,.3);font-weight:700}.eloc2 .ico{width:20px;height:20px;color:#fff!important}
+.eform,.eacc{display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:16px;background:var(--panel2);border:1px solid var(--edge)}
+.eacc{border-color:#ff4d61;box-shadow:0 0 0 3px rgba(255,77,97,.15)}
+.eform b,.eacc b{font-size:17px}
+.eform .row input{flex:1;min-width:0}
+.echips{display:flex;flex-wrap:wrap;gap:8px}
+.echip{display:flex;align-items:center;gap:6px;padding:6px 12px 6px 6px;border-radius:30px;border:2px solid color-mix(in srgb,var(--c) 60%,transparent);background:color-mix(in srgb,var(--c) 14%,transparent);color:inherit;font-weight:700;cursor:pointer}
+.echip .av{width:26px;height:26px;display:grid;place-items:center}.echip .av svg{width:100%;height:100%}
+.echip.on{background:var(--c);color:#fff;transform:scale(1.04)}.echip:disabled{opacity:.35;cursor:not-allowed}
+.elog{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;max-height:340px;overflow:auto}
+.elog li{padding:10px 12px;border-radius:12px;background:var(--panel2);border:1px solid var(--edge);animation:dIn .4s both}
+.elog li.off{opacity:.6}
+.elog .eq{display:flex;align-items:center;gap:6px;font-size:13px}.elog .eq span{opacity:.6}.elog .eq .av{width:22px;height:22px}.elog .eq .av svg{width:100%;height:100%}
+.elog p{margin:4px 0 0}.elog .ea{padding-left:12px;border-left:3px solid var(--acc);font-weight:700}
+.eacts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.eaccuse summary{list-style:none;cursor:pointer}.eaccuse summary::-webkit-details-marker{display:none}.eaccuse[open] .echips{margin-top:10px}
+.egrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:8px}
+.eloc{--c:#1f7a52;display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:12px;border:1px solid color-mix(in srgb,var(--c) 50%,transparent);background:color-mix(in srgb,var(--c) 16%,transparent);color:inherit;text-align:left;font-size:13px;font-weight:700;cursor:pointer;transition:transform .15s}
+.eloc:hover{transform:translateY(-2px)}.eloc .ico{width:20px;height:20px;flex:none;color:color-mix(in srgb,var(--c) 70%,#fff)!important}
+.eloc.x{opacity:.32;text-decoration:line-through}
+.eloc.hit{background:var(--c);color:#fff;box-shadow:0 0 0 3px #fff,0 0 22px var(--c)}.eloc.guess:not(.hit){box-shadow:0 0 0 3px #ff4d61}
+.ewait{padding:14px}
+.pa-esp{position:relative;height:100%;display:grid;place-items:center}
+.pe-loc{width:72%;padding:14px;border-radius:16px;background:radial-gradient(circle at 50% 0%,#e0303f,#6b0f17);color:#fff;display:flex;flex-direction:column;align-items:center;gap:4px;transform:rotate(-5deg);box-shadow:0 12px 26px rgba(0,0,0,.45)}
+.pe-loc .pe-ic{width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.18);display:grid;place-items:center}.pe-loc .ico{width:26px;height:26px;color:#fff!important}
+.pe-loc b{font-size:14px}.pe-loc small{font-size:11px;opacity:.85}
+.pe-spy{position:absolute;right:8%;bottom:8%;padding:8px 14px;border-radius:14px;background:#120408;border:2px solid #ff4d61;color:#ff4d61;display:flex;align-items:center;gap:6px;transform:rotate(6deg);font-weight:900;letter-spacing:.08em;box-shadow:0 0 18px rgba(255,77,97,.5)}
+.pe-spy .ico{width:20px;height:20px;color:#ff4d61!important}
+.posters{grid-template-columns:repeat(5,minmax(0,1fr))!important}.modepick3{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+@media (max-width:1180px){.posters,.modepick3{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media (max-width:760px){.posters,.modepick3{grid-template-columns:1fr 1fr!important}}
+@media (max-width:480px){.posters,.modepick3{grid-template-columns:1fr!important}}
 /* ==== TEMA DO JOGO ==== */
 /* Concentração: mesa de jogo de feltro, madeira e dourado */
 :root{--display:"Playfair Display",Georgia,serif;--num:"Playfair Display","Big Shoulders Display",serif;--paper:#0b3420;--panel:rgba(5,28,17,.78);--panel2:#114a2f;--ink:#f6f0dc;--muted:#b9c7b4;--edge:rgba(241,212,138,.28);--acc:#e9c46a;--acc2:#c8102e;--on-acc:#2a180c;--hard:#1a0f06}

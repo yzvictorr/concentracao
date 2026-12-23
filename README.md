@@ -1,6 +1,6 @@
 # Concentração 🌙🃏
 
-A resenha antes do jogo: três jogos de futebol num site só, para jogar online com os amigos, cada um no próprio celular. De 2 a 12 pessoas por sala. O anfitrião cria a sala, manda o link e escolhe o jogo lá dentro. Quando uma partida acaba, todo mundo volta para a mesma sala e pode escolher outro jogo.
+A resenha antes do jogo: cinco jogos de futebol num site só, para jogar online com os amigos, cada um no próprio celular. De 2 a 12 pessoas por sala. O anfitrião cria a sala, manda o link e escolhe o jogo lá dentro. Quando uma partida acaba, todo mundo volta para a mesma sala e pode escolher outro jogo.
 
 🌐 **Jogar:** https://concentracao-jogo.vercel.app
 
@@ -23,3 +23,17 @@ A resenha antes do jogo: três jogos de futebol num site só, para jogar online 
 - O jogo confere sozinho cada resposta numa lista com milhares de nomes (aceita sem acento e com um errinho de digitação).
 - Pontos por tema: **15** se só você acertou, **10** se a sua resposta é só sua mas outros também acertaram, **5** se alguém escreveu a mesma coisa.
 - As respostas ficam em segredo: no fim da rodada aparece só o total de cada um.
+
+## 🕵️ Quem sou eu?
+- Cada rodada um jogador adivinha: todo mundo vê o craque, menos ele.
+- Ele faz até 12 perguntas de sim ou não, os outros respondem com os botões, e ele tem 3 chutes.
+- Quanto menos perguntas, mais pontos. Quem respondeu ganha +1 quando ele acerta.
+
+## 🥷 Espião no Estádio
+- De 3 a 12 jogadores. Todo mundo recebe o mesmo lugar (por exemplo "Final da Libertadores no Maracanã" ou "Vestiário depois de tomar de 7") e um papel nele. O espião não sabe onde está.
+- Quem está na vez escolhe alguém e faz uma pergunta. Quem responde passa a perguntar. Responda sem entregar o lugar, mas sem parecer perdido.
+- Qualquer um pode **acusar** uma vez por rodada: se todos os outros concordarem, o acusado é revelado.
+- O espião pode **chutar o lugar** a qualquer momento, na lista de 28 lugares. Errou, os agentes ganham.
+- Quando o tempo acaba (5, 8 ou 10 minutos), todo mundo vota. Empate salva o espião.
+- Pontos: espião que escapa ganha 2 (4 se acertar o lugar). Se o espião for pego, cada agente ganha 1 e quem acusou ganha mais 1.
+- Cada um vira espião uma vez antes de alguém repetir.

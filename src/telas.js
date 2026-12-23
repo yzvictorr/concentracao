@@ -3,7 +3,8 @@ const MODES = {
   trunfo: { n: "Super Trunfo", ic: "🃏", tag: "Cartas", d: "Cartas de craques com dados de verdade. Escolha o atributo e leve as cartas de todo mundo." },
   codinome: { n: "Olheiro", ic: "🔎", tag: "Times", d: "Dois times, um olheiro em cada. Dê uma dica de uma palavra e ache os seus nomes no tabuleiro." },
   stop: { n: "Stop da Bola", ic: "✋", tag: "Rapidez", d: "Sorteia uma letra e todo mundo corre: jogador, clube, estádio, técnico, narrador..." },
-  quem: { n: "Quem sou eu?", ic: "🕵️", tag: "Adivinhe", d: "Todo mundo vê o craque, menos um. Ele pergunta, a galera responde sim ou não, e ele tenta adivinhar." }
+  quem: { n: "Quem sou eu?", ic: "🕵️", tag: "Adivinhe", d: "Todo mundo vê o craque, menos um. Ele pergunta, a galera responde sim ou não, e ele tenta adivinhar." },
+  espiao: { n: "Espião no Estádio", ic: "🥷", tag: "Blefe", d: "Todo mundo sabe onde está, menos o espião. Perguntem uns aos outros, desconfiem de todo mundo e desmascarem o infiltrado." }
 };
 const DECK_N = { mundo: ["🌍", "Craques do mundo", "Os 260 melhores do planeta"], brasileirao: ["🇧🇷", "Brasileirão", "Só quem joga a Série A"], brasil: ["💛", "Brasileiros", "Brasileiros em qualquer liga"], promessas: ["🌱", "Promessas", "Até 21 anos"], premier: ["🦁", "Premier League", "Só a liga inglesa"], sul: ["🌎", "Sul-Americanos", "Só jogadores da Conmebol"], kings: ["👑", "Kings League", "Ataque, defesa, decisivo, partidas e gols"] };
 const COD_N = { tudo: ["🎲", "Tudo misturado", "Jogadores, clubes, estádios, lendas e resenha"], br: ["🇧🇷", "Futebol brasileiro", "Só Brasileirão: jogadores, clubes e estádios"], mundo: ["🌍", "Futebol internacional", "Craques, clubes e estádios lá de fora"], lendas: ["👑", "Lendas", "Só os grandes da história"], resenha: ["📣", "Resenha", "Gírias, jogadas e termos do futebol"], kings: ["🟣", "Kings League", "Jogadores, presidentes e times da Kings do mundo todo"] };
@@ -109,7 +110,7 @@ function room() {
   const spect = !me() ? `<div class="flash" style="margin-top:14px">👀 ${S.phase === "lobby" ? "Entrando na sala..." : "A partida já começou: você está assistindo."}</div>` : "";
   if (S.phase === "lobby") return spect + lobbyView();
   if (S.phase === "final") return spect + finalView();
-  const v = S.g.kind === "trunfo" ? trunfoView() : S.g.kind === "codinome" ? codView() : S.g.kind === "quem" ? quemView() : stopView();
+  const v = S.g.kind === "trunfo" ? trunfoView() : S.g.kind === "codinome" ? codView() : S.g.kind === "quem" ? quemView() : S.g.kind === "espiao" ? espView() : stopView();
   const host = isHost() ? `<div class="row"><button class="btn sm ghost" data-a="endgame">${UI.endAsk ? "Encerrar mesmo?" : "Encerrar partida"}</button></div>` : "";
   const stepKey = S.g.kind + S.g.round + S.g.step; if (UI.mtKey !== stepKey) { if (UI.mtKey && UI.mt === "placar") UI.mt = "jogo"; UI.mtKey = stepKey; }
   const mt = UI.mt || "jogo", unread = chatUnread();
@@ -129,6 +130,7 @@ function posterArt(k) {
   if (k === "trunfo") { const L = [CRAQUES[0], CRAQUES[2], CRAQUES[4]]; return `<div class="pa-cards">${L.map((c, i) => `<div class="pa-c c${i} ${fotoURL({ pid: c[16] }) ? "has-ph" : ""}" data-ph style="--ca:${c[14]};--cb:${c[15]}"><b class="num">${c[6]}</b>${fotoURL({ pid: c[16] }) ? `<img class="paph" src="${fotoURL({ pid: c[16] })}" alt="" loading="lazy" referrerpolicy="no-referrer" ${PHFAIL}>` : ""}${jersey(c[14], c[15], c[0], "", c[1])}<span>${esc(c[0].split(" ").slice(-1)[0])}</span></div>`).join("")}</div>`; }
   if (k === "codinome") { const cols = ["r", "b", "n", "r", "x", "b", "n", "r", "b", "n", "b", "r", "n", "b", "r"]; return `<div class="pa-board">${cols.map((c, i) => `<i class="${c}" style="animation-delay:${i * 0.12}s"></i>`).join("")}<span class="pa-lupa">🔎</span></div>`; }
   if (k === "quem") return `<div class="pa-quem"><div class="pq-card"><span>?</span></div><ol><li>🇧🇷 Brasil</li><li>⚽ Atacante, canhoto</li><li>🏟️ Joga na Premier</li><li class="dim">…</li></ol></div>`;
+  if (k === "espiao") return `<div class="pa-esp"><div class="pe-loc"><span class="pe-ic">${ico("estadio")}</span><b>Final da Libertadores</b><small>Seu papel: Gandula</small></div><div class="pe-spy"><span>${ico("olho")}</span><b>ESPIÃO</b></div></div>`;
   return `<div class="pa-stop"><div class="led"><b>M</b></div><div class="pa-ans"><span>⚽ Messi</span><span>🏟️ Maracanã</span><span>🛡️ Milan</span><span class="ok">+15</span></div></div>`;
 }
 function inviteView() {
@@ -178,6 +180,7 @@ function lobbyView() {
         <div class="tslot"><span class="tsl">⚽ No campo</span><div class="tpls">${rest.map(p => `<span class="tpl">${tag(p.pid)}${p.pid === MYPID ? ` <button class="lnk" data-a="cap">virar olheiro</button>` : ""}</span>`).join("") || `<span class="small muted">ninguém ainda</span>`}</div></div>
         ${mine ? `<span class="tyou">Você está aqui</span>` : `<button class="btn tjoin" data-a="team" data-v="${tm}">Jogar no ${TEAM[tm].n}</button>`}</div>`; }).join(`<div class="vsmid"><b>VS</b></div>`)}</div>
     <span class="small muted">Cada time precisa de pelo menos 2 pessoas: o olheiro (dá as dicas) e quem chuta.</span>`;
+  if (m === "espiao") opts = `<div class="grid2"><label class="f">Rodadas${seg("eRounds", st.eRounds || 5, [[3, "3"], [5, "5"], [8, "8"]], dis)}</label><label class="f">Tempo por rodada${seg("eMin", st.eMin || 8, [[5, "5 min"], [8, "8 min"], [10, "10 min"]], dis)}</label></div><p class="small muted">De 3 a 12 jogadores. Cada um vira espião uma vez antes de alguém repetir.</p>`;
   if (m === "quem") opts = `<div class="grid2"><label class="f">Voltas${seg("qVoltas", st.qVoltas || 1, [[1, "1 vez cada"], [2, "2 vezes cada"], [3, "3 vezes cada"]], dis)}</label><label class="f">Craques${seg("qDeck", st.qDeck || "mundo", [["mundo", "Do mundo"], ["brasileirao", "Brasileirão"], ["brasil", "Brasileiros"]], dis)}</label></div>
     <div class="howq"><b>Como funciona:</b> em cada rodada um jogador é o "adivinhador". Todo mundo vê o craque, menos ele. Ele faz perguntas de sim ou não (até 12) e o resto responde. Quando souber, chuta o nome (3 chutes). Quanto menos perguntas, mais pontos, e quem respondeu também ganha +1 se ele acertar.</div>`;
   if (m === "stop") opts = `<div class="grid2"><label class="f">Rodadas${seg("rounds", st.rounds, [[3, "3"], [5, "5"], [6, "6"], [8, "8"], [10, "10"]], dis)}</label><label class="f">Tempo para escrever${seg("tWrite", st.tWrite, [[60, "1 min"], [90, "1min30"], [120, "2 min"], [180, "3 min"]], dis)}</label></div>
@@ -185,7 +188,7 @@ function lobbyView() {
     <div class="catpick">${STOP_CATS.map(c => `<button class="${st.cats.includes(c.id) ? "on" : ""}" data-a="set" data-k="cat" data-v="${c.id}" ${dis ? "disabled" : ""}><i>${c.ic}</i><span>${esc(c.n)}</span></button>`).join("")}</div>
     <div class="scorehelp"><span><b>15</b> só você acertou o tema</span><span><b>10</b> resposta só sua, mas outros também acertaram</span><span><b>5</b> resposta igual à de alguém</span></div>
     <span class="small muted">O jogo confere sozinho cada resposta numa lista com milhares de nomes. Ninguém vê o que os outros escreveram: no fim da rodada aparece só o total de cada um.</span>`;
-  const can = m === "codinome" ? [0, 1].every(tm => S.players.filter(p => p.team === tm).length >= 2) : S.players.length >= 2;
+  const can = m === "codinome" ? [0, 1].every(tm => S.players.filter(p => p.team === tm).length >= 2) : S.players.length >= (m === "espiao" ? 3 : 2);
   return `<section class="banner lob"><div><span class="kick">Sala de espera</span><h2>Sala ${codeTxt(S.code)}</h2><p>Manda o link pros amigos: quem abrir entra direto na sala.</p></div><div class="row bx"><button class="btn sm gold icb" data-a="copy">${ic("link")} ${isMobile() ? "Enviar link" : "Copiar link da sala"}</button><button class="btn sm icb" data-a="qr">${ic("qr")} QR code</button><span class="pill">${S.players.length}/12 jogadores</span></div></section>${dicaBox()}
   <div class="side"><div class="col">
     <div class="card col"><div class="row"><h3>Qual jogo?</h3>${h ? "" : `<span class="muted small">(o anfitrião escolhe)</span>`}</div>
@@ -194,7 +197,7 @@ function lobbyView() {
   <div class="col"><div class="card col"><div class="row"><h3>Jogadores</h3><span class="pill">${S.players.length}/12</span></div>
     <div class="people">${S.players.map(p => `<div class="${online(p.pid) ? "" : "off"}">${tag(p.pid, p.pid === S.hostPid ? " 👑" : "")}${p.pid === MYPID ? `<span class="pill you">você</span>` : ""}<span class="spacer"></span>${h && p.pid !== MYPID ? `<button class="btn sm ghost" data-a="kick" data-k="${p.pid}">✕</button>` : ""}</div>`).join("")}</div>
     ${me() ? `<div class="row"><input type="text" id="rn" maxlength="16" value="${esc(me().name)}" style="flex:1" autocomplete="off"><button class="btn sm" data-a="rename">Trocar nome</button></div>` : ""}
-    ${h ? `<button class="btn gold big" data-a="start" ${can ? "" : "disabled"}>${can ? "Começar " + MODES[m].n : m === "codinome" ? "Cada time precisa de 2 pessoas" : "Precisa de pelo menos 2 jogadores"}</button>` : `<div class="flash small">Esperando o anfitrião começar.</div>`}</div>
+    ${h ? `<button class="btn gold big" data-a="start" ${can ? "" : "disabled"}>${can ? "Começar " + MODES[m].n : m === "codinome" ? "Cada time precisa de 2 pessoas" : (m === "espiao" ? "Precisa de pelo menos 3 jogadores" : "Precisa de pelo menos 2 jogadores")}</button>` : `<div class="flash small">Esperando o anfitrião começar.</div>`}</div>
     ${chatBox()}</div></div>`;
 }
 
@@ -258,6 +261,32 @@ function quemView() {
     <div class="qgrid">${card}<div class="col">${amG && !rev ? `<p class="small qhelp">Você é o único que não vê o craque. Pergunte e os outros respondem sim ou não. Quanto menos perguntas, mais pontos.</p>` : ""}${log}</div></div></section>${ctl}`;
 }
 
+/* ---------- ESPIÃO NO ESTÁDIO ---------- */
+function espView() {
+  const G = S.g, m = me(), rev = G.step === "reveal", L = G.loc != null ? LOCAIS[G.loc] : null, amSpy = G.amSpy, hid = UI.espHide;
+  const secret = rev ? `<div class="ecard ${G.res.spyWin ? "spywin" : "agwin"}" style="--c:${L ? L.c : "#333"}"><span class="kick">${G.res.spyWin ? "O espião venceu" : "Espião desmascarado"}</span><div class="espav">${AV(pl(G.spy))}</div><b>${esc(pl(G.spy) ? pl(G.spy).name : "?")} era o espião</b><small>${esc(G.res.why)}</small><div class="eloc2">${ico(L.ic)} ${esc(L.n)}</div></div>`
+    : amSpy ? `<div class="ecard spy ${hid ? "hid" : ""}" data-a="esphide"><span class="kick">Seu papel</span><div class="eic">${ico("olho")}</div><b>VOCÊ É O ESPIÃO</b><small>Você não sabe onde está. Escute as respostas, finja que sabe e tente descobrir o lugar.</small><em class="small">toque para esconder</em></div>`
+    : `<div class="ecard ${hid ? "hid" : ""}" data-a="esphide" style="--c:${L.c}"><span class="kick">Vocês estão em</span><div class="eic">${ico(L.ic)}</div><b>${esc(L.n)}</b><small>Seu papel: <strong>${esc(G.role || "")}</strong></small><em class="small">toque para esconder</em></div>`;
+  const nm = pid => esc(pl(pid) ? pl(pid).name : "?");
+  const log = `<ol class="elog">${G.qa.map(x => `<li><div class="eq"><i class="av">${AV(pl(x.from))}</i><b>${nm(x.from)}</b><span>pergunta a</span><b>${nm(x.to)}</b></div><p>“${esc(x.q)}”</p><p class="ea">${esc(x.a)}</p></li>`).reverse().join("") || `<li class="off">Ninguém perguntou nada ainda.</li>`}</ol>`;
+  let ctl = "";
+  if (!rev && G.step === "talk") {
+    if (G.acc) { const A = G.acc, canV = A.who !== MYPID && A.v[MYPID] == null && m; ctl = `<div class="eacc"><span class="kick">Acusação</span><b>${nm(A.by)} acusa ${nm(A.who)} de ser o espião</b><span class="small muted">Todos precisam concordar. ${Object.values(A.v).filter(v => v === 1).length} de ${S.players.length - 1}</span>${canV ? `<div class="row"><button class="btn gold" data-a="evote" data-k="1">Concordo</button><button class="btn" data-a="evote" data-k="0">Não concordo</button></div>` : A.who === MYPID ? `<span class="small">Você foi acusado. Torça.</span>` : ""}${dlEl(A.dl)}</div>`; }
+    else if (G.q) ctl = G.q.to === MYPID ? `<div class="eform"><span class="kick">${nm(G.q.from)} pergunta pra você</span><b>“${esc(G.q.txt)}”</b><div class="row"><input type="text" id="ea" maxlength="120" placeholder="Responda sem entregar o lugar" autocomplete="off"><button class="btn gold" data-a="eans">Responder</button></div>${dlEl(G.q.dl)}</div>`
+      : `<div class="eform"><span class="kick">${nm(G.q.from)} pergunta a ${nm(G.q.to)}</span><b>“${esc(G.q.txt)}”</b><span class="small muted">esperando a resposta…</span></div>`;
+    else if (G.asker === MYPID) { UI.espTo = UI.espTo && UI.espTo !== MYPID && pl(UI.espTo) && !(UI.espTo === G.lastFrom && S.players.length > 2) ? UI.espTo : null;
+      ctl = `<div class="eform"><span class="kick">Sua vez de perguntar</span><div class="echips">${S.players.filter(p => p.pid !== MYPID).map(p => { const no = p.pid === G.lastFrom && S.players.length > 2; return `<button class="echip ${UI.espTo === p.pid ? "on" : ""}" data-a="espto" data-k="${p.pid}" ${no ? "disabled title='Não dá pra devolver a pergunta pra quem acabou de te perguntar'" : ""} style="--c:${p.color}"><i class="av">${AV(p)}</i>${esc(p.name)}</button>`; }).join("")}</div><div class="row"><input type="text" id="eq" maxlength="120" placeholder="${UI.espTo ? "Pergunta para " + esc(pl(UI.espTo).name) : "Escolha alguém acima"}" autocomplete="off"><button class="btn gold" data-a="eask" ${UI.espTo ? "" : "disabled"}>Perguntar</button></div></div>`; }
+    else ctl = `<div class="small muted ewait">${nm(G.asker)} está escolhendo a quem perguntar…</div>`;
+  }
+  if (!rev && G.step === "vote") ctl = `<div class="eacc"><span class="kick">Acabou o tempo</span><b>Quem é o espião?</b><div class="echips">${S.players.filter(p => p.pid !== MYPID).map(p => `<button class="echip ${G.fv && G.fv[MYPID] === p.pid ? "on" : ""}" data-a="efv" data-k="${p.pid}" style="--c:${p.color}"><i class="av">${AV(p)}</i>${esc(p.name)}</button>`).join("")}</div><span class="small muted">${Object.keys(G.fv || {}).length} de ${S.players.length} votaram · empate salva o espião</span>${dlEl(G.dl)}</div>`;
+  const acts = !rev && G.step === "talk" && m && !G.acc ? `<div class="eacts">${!G.accUsed[MYPID] ? `<details class="eaccuse"><summary class="btn">Acusar alguém</summary><div class="echips">${S.players.filter(p => p.pid !== MYPID).map(p => `<button class="echip" data-a="eacc" data-k="${p.pid}" style="--c:${p.color}"><i class="av">${AV(p)}</i>${esc(p.name)}</button>`).join("")}</div></details>` : `<span class="small muted">Você já acusou nesta rodada.</span>`}${amSpy ? `<span class="small">Sabe onde é? Toque no lugar na lista para chutar.</span>` : ""}</div>` : "";
+  UI.espX = UI.espX || {}; const X = UI.espX[G.round] || {};
+  const grid = `<div class="egrid">${LOCAIS.map((l, i) => `<button class="eloc ${X[i] ? "x" : ""} ${rev && i === G.loc ? "hit" : ""} ${rev && G.res.guess === i ? "guess" : ""}" data-a="${amSpy && !rev && G.step === "talk" && !G.acc ? "eguess" : "espx"}" data-k="${i}" style="--c:${l.c}">${ico(l.ic)}<span>${esc(l.n)}</span></button>`).join("")}</div>`;
+  return `<section class="eboard"><div class="qhead"><span class="kick">Rodada ${G.round} de ${G.nR}</span><h2>${rev ? (G.res.spyWin ? "O espião escapou" : "Pegamos o espião") : G.step === "vote" ? "Votação final" : "Espião no Estádio"}</h2>${dlEl(G.dl)}</div>
+    <div class="egrid2"><div class="col">${secret}${acts}</div><div class="col">${ctl}${log}</div></div>
+    <div class="card col"><h3>${amSpy && !rev ? "Onde vocês estão? Toque para chutar (você só tem um chute)" : "Lugares possíveis"}</h3><span class="small muted">${amSpy && !rev ? "Errou, os agentes ganham." : "Toque para riscar os que você já descartou (só você vê)."}</span>${grid}</div></section>`;
+}
+
 /* ---------- STOP DA BOLA ---------- */
 function catOf(id) { return STOP_CATS.find(c => c.id === id) || { n: id, ic: "•" }; }
 function led(letter) { return `<div class="led3"><b>${letter}</b></div>`; }
@@ -296,6 +325,7 @@ function rulesModal() {
     <h4>🃏 Super Trunfo</h4><p>O baralho é dividido entre todos. Quem está na vez escolhe o atributo da própria carta (Overall, Partidas oficiais, Gols, Assistências, Títulos, Valor de mercado e Altura; no baralho da Kings: Ataque, Defesa, Gols, Assistências e Pênalti). O maior valor leva as cartas de todo mundo. Empate manda as cartas para o monte, que vai para o próximo vencedor. O <b>SUPER TRUNFO</b> ganha de todas, menos das cartas com <b>A</b> no código. Vence quem ficar com todas as cartas (ou com mais cartas no fim das rodadas).</p>
     <h4>🔎 Olheiro</h4><p>Dois ou três times, cada um com um olheiro. Com três times, quem virar o gol contra está fora e os outros seguem. No tabuleiro há 25 nomes do modo escolhido. Só os olheiros sabem de que time é cada carta. Na sua vez, o olheiro dá uma dica de uma palavra e um número. O time conversa tocando nas cartas: um toque só marca a carta (aparece o seu ícone para todos do time). Para chutar de verdade, aperte <b>Virar carta</b>. Errou para o outro time ou num torcedor, passa a vez. Achou o <b>GOL CONTRA</b>, perde na hora. Vence quem achar todas as suas cartas primeiro.</p>
     <h4>🕵️ Quem sou eu?</h4><p>Cada rodada um jogador é o adivinhador: todo mundo vê o nome do craque, menos ele. Ele faz perguntas de sim ou não (até 12) e os outros respondem com os botões. Quando souber, chuta o nome (vale só o sobrenome, 3 chutes). Quanto menos perguntas, mais pontos, e quem respondeu ganha +1 se ele acertar. Todo mundo adivinha a mesma quantidade de vezes.</p>
+    <h4>🥷 Espião no Estádio</h4><p>Cada rodada todo mundo recebe o mesmo lugar (por exemplo "Final da Libertadores no Maracanã") e um papel nele, menos o espião, que não sabe onde está. Quem está na vez faz uma pergunta a outra pessoa, que responde e passa a perguntar. Responda sem entregar o lugar, mas sem parecer perdido. A qualquer momento alguém pode <b>acusar</b> (uma vez por rodada): se todos os outros concordarem, o acusado é revelado. O espião pode a qualquer hora <b>chutar o lugar</b>. Quando o tempo acaba, todos votam. <b>Pontos:</b> espião que escapa ganha 2 (4 se acertar o lugar); se o espião for pego, cada agente ganha 1 e quem acusou ganha mais 1.</p>
     <h4>✋ Stop da Bola</h4><p>Sai uma letra e todo mundo preenche os temas. Quem completar tudo aperta <b>STOP</b>: os outros têm 5 segundos para terminar. O jogo confere sozinho cada resposta. Pontos por tema: <b>15</b> se só você acertou, <b>10</b> se a sua resposta é só sua mas outros também acertaram, <b>5</b> se alguém escreveu a mesma coisa. As respostas ficam em segredo: no fim da rodada aparece só o total.</p></div></div>`;
 }
 function effects(prev) {
