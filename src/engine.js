@@ -258,6 +258,8 @@ function finish(S, pid, reason, t, team) {
   addLog(S, reason, t);
 }
 function applyAction(S, a, pid, t) {
+  // revanche: mesma sala, mesmos jogadores e configurações, começa direto
+  if (a && a.t === "rematch") { if (!applyAction(S, { t: "again" }, pid, t)) return false; applyAction(S, { t: "start" }, pid, t); return true; }
   if (!a || typeof a !== "object") return false;
   const p = P(S, pid);
   if (a.t === "join") { if (S.phase !== "lobby") return false; return addPlayer(S, pid, a.name); }

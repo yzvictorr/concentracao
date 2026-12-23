@@ -287,7 +287,7 @@ function finalView() {
   ${isTeam && S.g && S.g.words ? `<div class="card col"><h3>O tabuleiro</h3><div class="ogrid iscap">${S.g.words.map((w, i) => { const k = S.g.key[i], typ = WK[S.g.wk[i]] || WK.t; return `<div class="oc t-${S.g.wk[i] || "t"} key ${["r", "b", "n", "x"][k]} ${S.g.open[i] ? "" : "dim"}"><div class="oc-top"><span>${typ[0]}</span>${typ[1]}</div><div class="oc-med">${S.g.wc[i] ? crestImg(S.g.wc[i], "oc-cr") : `<span class="oc-ic">${typ[0]}</span>`}</div><div class="oc-name"><span>${esc(w)}</span></div><span class="oc-key">${["Vermelho", "Azul", "Torcedor", "Gol contra"][k]}</span></div>`; }).join("")}</div></div>` : ""}
   ${isTeam ? `<div class="grid2 ${nTeams() === 3 ? "g3" : ""}">${teamIdx().map(tm => `<div class="card col" style="border-color:${TEAM[tm].c}"><h3>Time ${TEAM[tm].n} ${tm === w.team ? "🏆" : ""}</h3><div class="people">${S.players.filter(p => p.team === tm).map(p => `<div>${tag(p.pid, p.cap ? " 🔎" : "")}</div>`).join("")}</div></div>`).join("")}</div>`
     : `<div class="card col"><h3>Classificação</h3><table class="tbl rank"><tr><th>#</th><th>Jogador</th><th>${w.mode === "trunfo" ? "Cartas" : "Pontos"}</th></tr>${w.rank.map((r, k) => `<tr class="${r.pid === MYPID ? "hum" : ""}"><td class="num">${k + 1}</td><td>${tag(r.pid)}</td><td class="num">${r.pts}</td></tr>`).join("")}</table></div>`}
-  ${isHost() ? `<button class="btn gold big" data-a="again">Voltar para a sala (escolher outro jogo)</button>` : `<span class="muted small">O anfitrião pode voltar para a sala e escolher outro jogo.</span>`}`;
+  ${endBar({ again: "Escolher outro jogo" })}`;
 }
 
 /* ---------- regras ---------- */
