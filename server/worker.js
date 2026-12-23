@@ -20,7 +20,7 @@ if (false) module.exports = { STOP_DIC };
 
 const COLORS = ["#f7c948", "#3fa9f5", "#ff4d61", "#19c37d", "#a98bff", "#ff8a3d", "#2fe0c0", "#ff9ecb", "#c6f432", "#8b9dff", "#ffb86b", "#7ee787"];
 const MAX_PLAYERS = 12;
-const DEF = { mode: "trunfo", deck: "mundo", size: 32, tPick: 20, maxRounds: 40, codMode: "tudo", tClue: 120, tGuess: 120, rounds: 6, tWrite: 90, cats: ["jog", "bra", "clb", "cle", "sel", "est", "tec", "ter"] };
+const DEF = { mode: "trunfo", deck: "mundo", size: 32, tPick: 20, maxRounds: 40, codMode: "tudo", tClue: 120, tGuess: 120, rounds: 6, tWrite: 90, codTeams: 2, qRounds: 8, qVoltas: 1, qDeck: "mundo", cats: ["jog", "bra", "clb", "cle", "sel", "est", "tec", "ter"] };
 const ATTRS = [["ovr", "Overall"], ["pot", "Potencial"], ["val", "Valor de mercado"], ["tit", "Títulos"], ["intl", "Títulos internacionais"], ["age", "Experiência"]];
 const ATTRS_S = [["ovr", "Overall"], ["pj", "Partidas oficiais"], ["g", "Gols"], ["a", "Assistências"], ["tit", "Títulos"], ["val", "Valor de mercado"], ["h", "Altura"]];
 const ATTRS_K = [["ovr", "Overall"], ["at", "Ataque"], ["df", "Defesa"], ["dec", "Decisivo"], ["pm", "Partidas"], ["g", "Gols"], ["h", "Altura"]];
@@ -31,6 +31,7 @@ const LETTERS = "ABCDEFGHIJLMNOPRSTV";
 const REVEAL_MS = 4200, STOP_GRACE = 5000;
 const BRA_IDS = [199, 210, 221, 330, 537, 585, 609, 614, 679, 776, 978, 1023, 2125, 2462, 3876, 6600, 8793, 10010, 10997, 17776]; // clubes da Série A
 
+function tlSnap(S, box, f) { box.tl = box.tl || []; const v = {}; S.players.forEach(p => { v[p.pid] = Math.round(f(p)); }); box.tl.push(v); if (box.tl.length > 90) box.tl = box.tl.filter((_, i) => i % 2 === 0 || i === box.tl.length - 1); } // linha do tempo para o gráfico do fim
 function rnd(n) { return Math.floor(Math.random() * n); }
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function cleanTxt(s, n) { return String(s == null ? "" : s).replace(/\s+/g, " ").trim().slice(0, n); }
@@ -83,7 +84,7 @@ function trunfoStart(S, t) {
 }
 function alive3(S) { return S.players.filter(p => (S.g.hands[p.pid] || []).length > 0); }
 function trunfoRound(S, t) {
-  const G = S.g; G.round++; G.res = null; G.attr = null;
+  const G = S.g; tlSnap(S, G, p => (G.hands[p.pid] || []).length); G.round++; G.res = null; G.attr = null;
   if (!G.hands[G.chooser] || !G.hands[G.chooser].length) { const a = alive3(S); G.chooser = a[rnd(a.length)].pid; }
   G.step = "pick"; G.dl = dl(S, t, S.settings.tPick);
 }
@@ -129,21 +130,83 @@ function codWords(mode) {
 function codStart(S, t) {
   const pool = shuffle(codWords(S.settings.codMode).slice()), seen = new Set(), pick = [];
   for (const w of pool) { const k = norm(w[0]); if (seen.has(k)) continue; seen.add(k); pick.push(w); if (pick.length === 25) break; }
-  const first = rnd(2);
-  const key = shuffle([].concat(Array(9).fill(first), Array(8).fill(1 - first), Array(7).fill(2), [3]));
-  [0, 1].forEach(tm => { const L = S.players.filter(p => p.team === tm); if (L.length && !L.some(p => p.cap)) L[0].cap = true; L.filter(p => p.cap).slice(1).forEach(p => p.cap = false); });
+  const nT = S.settings.codTeams === 3 ? 3 : 2, first = rnd(nT), TK = tm => tm === 2 ? 4 : tm; // time 3 usa a chave 4 (2 = torcedor, 3 = gol contra)
+  const cnt = nT === 3 ? [6, 6, 6] : [8, 8]; cnt[first]++; const neu = 25 - 1 - cnt.reduce((a, b) => a + b, 0);
+  const key = shuffle([].concat(...cnt.map((n, tm) => Array(n).fill(TK(tm))), Array(neu).fill(2), [3]));
+  Array.from({ length: nT }, (_, k) => k).forEach(tm => { const L = S.players.filter(p => p.team === tm); if (L.length && !L.some(p => p.cap)) L[0].cap = true; L.filter(p => p.cap).slice(1).forEach(p => p.cap = false); });
   S.g = { kind: "codinome", mode: S.settings.codMode, words: pick.map(w => w[0]), wk: pick.map(w => w[1]), wc: pick.map(w => w[2] || 0), wp: pick.map(w => w[3] || 0), key, open: Array(25).fill(false), turn: first, step: "clue", clue: null, guesses: 0, hist: [], dl: dl(S, t, S.settings.tClue), by: {} };
-  S.g.left = [first === 0 ? 9 : 8, first === 1 ? 9 : 8];
+  S.g.nT = nT; S.g.left = cnt.slice(); S.g.out = Array(nT).fill(0);
 }
 function capOf(S, tm) { return S.players.find(p => p.team === tm && p.cap); }
-function codEndTurn(S, t) { const G = S.g; G.marks = {}; G.turn = 1 - G.turn; G.step = "clue"; G.clue = null; G.guesses = 0; G.dl = dl(S, t, S.settings.tClue); }
+function keyTeam(k) { return k === 4 ? 2 : k < 2 ? k : null; }
+function codEndTurn(S, t) { const G = S.g, nT = G.nT || 2; G.marks = {}; let n = G.turn; for (let i = 0; i < nT; i++) { n = (n + 1) % nT; if (!(G.out && G.out[n])) break; } G.turn = n; G.step = "clue"; G.clue = null; G.guesses = 0; G.dl = dl(S, t, S.settings.tClue); }
 function codReveal(S, i, pid, t) {
   const G = S.g; G.open[i] = true; G.by[i] = pid; const k = G.key[i], me = P(S, pid);
   addLog(S, `${me.name} chutou "${G.words[i]}"`, t);
-  if (k === 3) return finish(S, null, `"${G.words[i]}" era o GOL CONTRA! O time ${G.turn === 0 ? "Vermelho" : "Azul"} perdeu`, t, 1 - G.turn);
-  if (k < 2) { G.left[k]--; if (G.left[k] === 0) return finish(S, null, `O time ${k === 0 ? "Vermelho" : "Azul"} achou todas as suas cartas`, t, k); }
-  if (k !== G.turn) return codEndTurn(S, t);
+  const TN = ["Vermelho", "Azul", "Verde"], nT = G.nT || 2;
+  if (k === 3) {
+    if (nT === 2) return finish(S, null, `"${G.words[i]}" era o GOL CONTRA! O time ${TN[G.turn]} perdeu`, t, 1 - G.turn);
+    G.out[G.turn] = 1; addLog(S, `"${G.words[i]}" era o GOL CONTRA! O time ${TN[G.turn]} está fora`, t);
+    const rest = G.out.map((o, tm) => o ? -1 : tm).filter(x => x >= 0);
+    if (rest.length === 1) return finish(S, null, `"${G.words[i]}" era o GOL CONTRA! Sobrou o time ${TN[rest[0]]}`, t, rest[0]);
+    return codEndTurn(S, t);
+  }
+  const kt = keyTeam(k);
+  if (kt != null) { G.left[kt]--; if (G.left[kt] === 0) return finish(S, null, `O time ${TN[kt]} achou todas as suas cartas`, t, kt); }
+  if (kt !== G.turn) return codEndTurn(S, t);
   G.guesses++; if (G.clue && G.guesses > G.clue.n) codEndTurn(S, t);
+}
+
+/* ================= QUEM SOU EU? ================= */
+// um jogador por rodada tenta adivinhar o craque; só os outros veem o nome. Ele faz perguntas de sim ou não e os outros respondem.
+const Q_ROUND_MS = 240000, Q_VOTE_MS = 30000, Q_REVEAL_MS = 7000, Q_MAXQ = 12, Q_MAXG = 3;
+function quemStart(S, t) {
+  const pool = shuffle(cardPool(S.settings.qDeck || "mundo").filter(c => c.n && c.club).slice(0, 220));
+  const nR = S.players.length * (S.settings.qVoltas || 1);
+  S.g = { kind: "quem", round: 0, nR, deck: pool.slice(0, nR + 2), used: 0, order: shuffle(S.players.map(p => p.pid)) };
+  S.players.forEach(p => p.pts = 0); quemRound(S, t);
+}
+function quemRound(S, t) {
+  tlSnap(S, S.g, p => p.pts || 0);
+  const G = S.g; G.round++; const c = G.deck[G.used++];
+  G.order = G.order.filter(pid => P(S, pid)); if (!G.order.length) G.order = S.players.map(p => p.pid);
+  G.guesser = G.order[(G.round - 1) % G.order.length];
+  G.ans = { n: c.n, club: c.club, cid: c.cid, pos: c.pos, nat: c.nat, ovr: c.ovr, pid: c.pid, ca: c.ca, cb: c.cb, age: c.age };
+  G.step = "ask"; G.t0 = t; G.dl = t + Q_ROUND_MS; G.qs = []; G.q = null; G.wrong = 0; G.guesses = []; G.hit = null;
+}
+function quemMatch(guess, name) {
+  const g = norm(guess), n = norm(name); if (!g || g.length < 3) return false;
+  if (g === n || g.replace(/ /g, "") === n.replace(/ /g, "")) return true;
+  const parts = n.split(" "), last = parts[parts.length - 1];
+  if (g === last && last.length >= 4) return true;
+  if (parts.length > 2 && g === parts.slice(-2).join(" ")) return true;
+  if (parts.length === 1 || (g === parts[0] && parts[0].length >= 5)) return g === parts[0];
+  return (n.length >= 5 && lev1(g, n)) || (last.length >= 5 && lev1(g, last));
+}
+function quemCloseQ(S, t) {
+  const G = S.g, q = G.q; if (!q) return; const v = Object.values(q.v);
+  G.qs.push({ txt: q.txt, s: v.filter(x => x === "s").length, n: v.filter(x => x === "n").length, x: v.filter(x => x === "x").length });
+  G.q = null; if (G.qs.length >= Q_MAXQ + Q_MAXG * 0 && G.qs.length >= Q_MAXQ) G.note = "Acabaram as perguntas: agora só dá pra chutar.";
+}
+function quemEnd(S, t, hit) {
+  const G = S.g; G.step = "reveal"; G.hit = hit || null; G.q = null; G.dl = t + Q_REVEAL_MS;
+  const gp = P(S, G.guesser);
+  if (hit && gp) { const v = Math.max(3, 14 - G.qs.length - G.wrong * 2); gp.pts += v; G.hit = { v, n: G.qs.length }; S.players.forEach(p => { if (p.pid !== G.guesser) p.pts += 1; }); addLog(S, `${gp.name} descobriu ${G.ans.n} com ${G.qs.length} perguntas (+${v})`, t); }
+  else addLog(S, `${gp ? gp.name : "?"} não descobriu: era ${G.ans.n}`, t);
+}
+function quemTick(S, t) {
+  const G = S.g;
+  if (G.step === "ask") {
+    if (G.q && (t >= G.q.dl || S.players.filter(p => p.pid !== G.guesser && isOn(S, p.pid)).every(p => G.q.v[p.pid]))) { quemCloseQ(S, t); return true; }
+    if (t >= G.dl || !P(S, G.guesser)) { quemEnd(S, t, false); return true; }
+    return false;
+  }
+  if (G.step === "reveal" && t >= G.dl) {
+    if (G.round >= G.nR || G.used >= G.deck.length) { const r = S.players.slice().sort((x, y) => y.pts - x.pts); finish(S, r[0].pid, "Mais pontos no Quem sou eu?", t); }
+    else quemRound(S, t);
+    return true;
+  }
+  return false;
 }
 
 /* ================= STOP DA BOLA ================= */
@@ -180,6 +243,7 @@ function autoCheck(cat, txt, letter) {
 }
 function canon(cat, n) { if (PERSON.has(cat)) { const p = n.split(" "); return p[p.length - 1]; } return n.replace(/ /g, ""); }
 function stopRound(S, t) {
+  tlSnap(S, S.g, p => p.pts || 0);
   const G = S.g; G.round++; const used = G.usedL || [];
   const free = LETTERS.split("").filter(l => !used.includes(l));
   G.letter = free[rnd(free.length)]; G.usedL = used.concat(G.letter);
@@ -205,6 +269,7 @@ function stopScore(S, t) {
 
 /* ================= comum ================= */
 function finish(S, pid, reason, t, team) {
+  if (S.g && S.g.kind !== "codinome") tlSnap(S, S.g, p => S.g.kind === "trunfo" ? (S.g.hands[p.pid] || []).length : p.pts || 0);
   S.phase = "final"; const rank = S.players.slice().sort((a, b) => b.pts - a.pts).map(p => ({ pid: p.pid, pts: p.pts, team: p.team }));
   S.win = { pid: pid || null, team: team != null ? team : null, reason, rank, mode: S.settings.mode, t };
   addLog(S, reason, t);
@@ -221,12 +286,12 @@ function applyAction(S, a, pid, t) {
     if (a.t === "leave") { S.players = S.players.filter(x => x.pid !== pid); return true; }
     if (a.t === "rename") { const n = cleanTxt(a.name, 16); if (!n) return false; p.name = n; return true; }
     if (a.t === "kick") { if (!host || a.pid === pid) return false; S.players = S.players.filter(x => x.pid !== a.pid); return true; }
-    if (a.t === "team") { if (![0, 1].includes(+a.v)) return false; p.team = +a.v; p.cap = false; return true; }
-    if (a.t === "teamsort") { if (pid !== S.hostPid) return false; const L = shuffle(S.players.slice()); L.forEach((x, k) => { x.team = k % 2; x.cap = k < 2; }); return true; }
+    if (a.t === "team") { if (!(+a.v >= 0 && +a.v < (st.codTeams || 2))) return false; p.team = +a.v; p.cap = false; return true; }
+    if (a.t === "teamsort") { if (pid !== S.hostPid) return false; const nT = st.codTeams || 2, L = shuffle(S.players.slice()); L.forEach((x, k) => { x.team = k % nT; x.cap = k < nT; }); return true; }
     if (a.t === "cap") { S.players.forEach(x => { if (x.team === p.team) x.cap = false; }); p.cap = true; return true; }
     if (a.t === "set") {
       if (!host) return false; const v = a.v;
-      const opts = { mode: ["trunfo", "codinome", "stop"], deck: DECKS, codMode: COD_MODES, size: [24, 32, 40], tPick: [0, 15, 20, 30], maxRounds: [0, 25, 40, 60], tClue: [0, 60, 120, 180], tGuess: [0, 60, 120, 180], rounds: [3, 5, 6, 8, 10], tWrite: [60, 90, 120, 180] };
+      const opts = { mode: ["trunfo", "codinome", "stop", "quem"], deck: DECKS, codMode: COD_MODES, size: [24, 32, 40], tPick: [0, 15, 20, 30], maxRounds: [0, 25, 40, 60], tClue: [0, 60, 120, 180], tGuess: [0, 60, 120, 180], rounds: [3, 5, 6, 8, 10], codTeams: [2, 3], qRounds: [5, 8, 12], qVoltas: [1, 2, 3], qDeck: ["mundo", "brasileirao", "brasil"], tWrite: [60, 90, 120, 180] };
       if (a.k === "catsAll") { st.cats = v === "1" ? STOP_CATS.map(c => c.id) : ["jog", "bra", "clb", "cle", "sel", "est", "tec", "ter"]; return true; }
       if (a.k === "cat") { const L = st.cats; const i = L.indexOf(v); if (i >= 0) { if (L.length <= 3) return false; L.splice(i, 1); } else { if (L.length >= 25 || !STOP_CATS.some(c => c.id === v)) return false; L.push(v); } return true; }
       if (!opts[a.k]) return false; const val = typeof opts[a.k][0] === "number" ? +v : String(v); if (!opts[a.k].includes(val)) return false;
@@ -234,19 +299,31 @@ function applyAction(S, a, pid, t) {
     }
     if (a.t === "start") {
       if (!host) return false; const n = S.players.length;
-      if (st.mode === "codinome") { if ([0, 1].some(tm => S.players.filter(x => x.team === tm).length < 2)) return false; }
+      if (st.mode === "codinome") { const nT = st.codTeams || 2; S.players.forEach(x => { if (!(x.team >= 0 && x.team < nT)) x.team = 0; }); if (Array.from({ length: nT }, (_, k) => k).some(tm => S.players.filter(x => x.team === tm).length < 2)) return false; }
       else if (n < 2) return false;
       S.players.forEach(x => x.pts = 0); S.log = []; S.win = null; S.phase = "game"; S.startT = t;
-      if (st.mode === "trunfo") trunfoStart(S, t); else if (st.mode === "codinome") codStart(S, t); else stopStart(S, t);
+      if (st.mode === "trunfo") trunfoStart(S, t); else if (st.mode === "codinome") codStart(S, t); else if (st.mode === "quem") quemStart(S, t); else stopStart(S, t);
       return true;
     }
     return false;
   }
   if (S.phase === "final") { if (a.t === "again" && host) { S.phase = "lobby"; S.g = null; S.win = null; return true; } return false; }
   const G = S.g; if (!G) return false;
-  if (a.t === "endgame" && host) { const rank = S.players.slice().sort((x, y) => y.pts - x.pts); finish(S, G.kind === "codinome" ? null : rank[0].pid, "O anfitrião encerrou a partida", t, G.kind === "codinome" ? (G.left[0] <= G.left[1] ? 0 : 1) : null); return true; }
+  if (a.t === "endgame" && host) { const rank = S.players.slice().sort((x, y) => y.pts - x.pts); finish(S, G.kind === "codinome" ? null : rank[0].pid, "O anfitrião encerrou a partida", t, G.kind === "codinome" ? G.left.map((n, tm) => [G.out && G.out[tm] ? 99 : n, tm]).sort((a, b) => a[0] - b[0])[0][1] : null); return true; }
   if (G.kind === "trunfo") {
     if (a.t === "attr" && G.step === "pick" && pid === G.chooser && G.attrs.some(x => x[0] === a.v)) { trunfoResolve(S, a.v, t); return true; }
+    return false;
+  }
+  if (G.kind === "quem") {
+    if (G.step !== "ask") return false;
+    if (a.t === "qask" && pid === G.guesser && !G.q && G.qs.length < Q_MAXQ) { const txt = cleanTxt(a.txt, 90); if (txt.length < 3) return false; G.q = { txt, v: {}, dl: t + Q_VOTE_MS }; return true; }
+    if (a.t === "qans" && G.q && pid !== G.guesser && ["s", "n", "x"].includes(a.v)) { G.q.v[pid] = a.v; if (S.players.filter(x => x.pid !== G.guesser && isOn(S, x.pid)).every(x => G.q.v[x.pid])) quemCloseQ(S, t); return true; }
+    if (a.t === "qguess" && pid === G.guesser) {
+      const txt = cleanTxt(a.txt, 40); if (!txt) return false; const ok = quemMatch(txt, G.ans.n); G.guesses.push({ txt, ok });
+      if (ok) quemEnd(S, t, true); else { G.wrong++; if (G.wrong >= Q_MAXG) quemEnd(S, t, false); }
+      return true;
+    }
+    if (a.t === "qskip" && pid === G.guesser) { quemEnd(S, t, false); return true; }
     return false;
   }
   if (G.kind === "codinome") {
@@ -287,6 +364,7 @@ function gameTick(S, t) {
     if (G.step === "reveal" && t >= G.dl) { trunfoAfter(S, t); return true; }
     return false;
   }
+  if (G.kind === "quem") return quemTick(S, t);
   if (G.kind === "codinome") {
     if (G.dl && t >= G.dl) { if (G.step === "clue") { G.clue = { w: "(sem dica)", n: 1, team: G.turn }; G.step = "guess"; G.guesses = 0; G.dl = dl(S, t, S.settings.tGuess); } else codEndTurn(S, t); return true; }
     return false;
@@ -308,6 +386,7 @@ function view(S, pid) {
     delete V.g.hands; if (G.step !== "reveal") V.g.cards = {}; else { const keep = {}; G.res.played.forEach(x => keep[x.code] = G.cards[x.code]); V.g.cards = keep; }
   }
   if (G.kind === "codinome") { const me = P(S, pid); if (!(me && me.cap) && S.phase !== "final") V.g.key = G.key.map((k, i) => G.open[i] ? k : null); }
+  if (G.kind === "quem") { delete V.g.deck; if (pid === G.guesser && G.step !== "reveal" && S.phase !== "final") delete V.g.ans; }
   if (G.kind === "stop") { V.g.filled = {}; Object.keys(G.ans).forEach(k => { V.g.filled[k] = G.cats.filter(c => norm(G.ans[k][c])).length; if (k !== pid) V.g.ans[k] = {}; }); }
   return V;
 }

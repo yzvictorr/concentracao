@@ -377,6 +377,54 @@ i.av svg.kit,.av svg.kit{width:1.25em;height:1.25em}
 @media (max-width:640px){.oc-med .oc-ph{width:40px;height:40px}.oc-med.has-ph .oc-base{width:18px;height:18px;right:calc(50% - 28px)}.oc-med.has-ph .oc-base .oc-cr{width:14px;height:14px}
   .tc4.compact .tc-art.has-ph{width:66px;height:66px}.tc4.compact .tc-art.has-ph .tc-js{width:24px;height:24px}}
 
+/* 4 jogos */
+.posters{grid-template-columns:repeat(4,minmax(0,1fr))}.modepick3{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:980px){.posters,.modepick3{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){.posters,.modepick3{grid-template-columns:1fr}}
+.pa-quem{display:flex;gap:12px;align-items:center;justify-content:center;height:100%;padding:10px}
+.pq-card{width:70px;height:96px;border-radius:10px;background:linear-gradient(160deg,#3a2380,#130b2b);border:2px solid #b18cff;display:grid;place-items:center;box-shadow:0 8px 18px rgba(0,0,0,.4);transform:rotate(-6deg)}
+.pq-card span{font:400 54px var(--display);color:#ffc94a;animation:qbob 2.4s ease-in-out infinite}
+@keyframes qbob{50%{transform:translateY(-4px) scale(1.06)}}
+.pa-quem ol{list-style:none;margin:0;padding:0;display:grid;gap:5px;font-size:12px}
+.pa-quem li{background:rgba(255,255,255,.08);border-radius:7px;padding:4px 8px;white-space:nowrap}.pa-quem li.dim{opacity:.45}
+/* quem sou eu */
+.qboard{border-radius:20px;padding:18px;background:radial-gradient(500px 240px at 20% 0,rgba(177,140,255,.22),transparent 70%),linear-gradient(160deg,#1b1240,#0e0a22);border:1px solid rgba(177,140,255,.3);color:#f4f1ea}
+.qhead{display:flex;align-items:center;gap:12px;margin-bottom:12px}.qhead h2{margin:0;flex:1}
+.qgrid{display:grid;grid-template-columns:200px 1fr;gap:18px;align-items:start}
+@media (max-width:640px){.qgrid{grid-template-columns:1fr}.qcard{margin:0 auto}}
+.qcard{width:200px;min-height:260px;border-radius:16px;display:grid;justify-items:center;align-content:center;gap:8px;padding:14px;text-align:center;position:relative;overflow:hidden}
+.qcard.hid{background:linear-gradient(160deg,#3a2380,#170e36);border:2px dashed rgba(255,201,74,.55)}
+.qcard .qmark{font:400 120px/1 var(--display);color:#ffc94a;text-shadow:0 6px 0 rgba(0,0,0,.35);animation:qbob 2.4s ease-in-out infinite}
+.qcard.rev{background:linear-gradient(160deg,var(--ca),color-mix(in srgb,var(--ca) 55%,#000));border:2px solid #ffc94a;animation:qflip .6s cubic-bezier(.2,.8,.2,1)}
+@keyframes qflip{from{transform:rotateY(90deg) scale(.9)}}
+.qcard .qph{width:130px;height:130px;object-fit:cover;border-radius:50%;border:3px solid #fff}
+.qcard b{font:400 26px/1 var(--display);text-transform:uppercase;color:#fff;text-shadow:2px 2px 0 rgba(0,0,0,.4)}
+.qcard small{color:rgba(255,255,255,.85)}
+.qhints{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.qhints li{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.08);font-weight:600}
+.qhints li .num{display:grid;place-items:center;width:26px;height:26px;border-radius:8px;background:#ffc94a;color:#1b0f3d;font-size:16px;flex:none}
+.qhints li.off{opacity:.35;font-weight:400}.qhints li.off .num{background:rgba(255,255,255,.15);color:#fff}
+.qhints li.nw{animation:qnew .6s cubic-bezier(.2,.8,.2,1);border-color:#ffc94a}
+@keyframes qnew{from{opacity:0;transform:translateX(-16px)}}
+.qform{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}.qform input{flex:1 1 220px;font-size:17px}
+.howq{font-size:13.5px;line-height:1.5;padding:10px 12px;border-radius:12px;background:rgba(177,140,255,.1);border:1px solid rgba(177,140,255,.25)}
+/* olheiro com 3 times */
+.vsboard.t3{grid-template-columns:1fr auto 1fr auto 1fr}
+@media (max-width:900px){.vsboard.t3{grid-template-columns:1fr}.vsboard.t3 .vsmid{display:none}}
+.oc.key.g{--kc:#19c37d}
+.oc.open.g .oc-face{background:radial-gradient(circle at 50% 35%,#5fe3a5,#0f8a52)}
+.teamcard.tout{opacity:.5;filter:grayscale(.6)}
+.grid2.g3{grid-template-columns:repeat(3,minmax(0,1fr))}@media (max-width:700px){.grid2.g3{grid-template-columns:1fr}}
+.qsec{font:800 10px Archivo,sans-serif;letter-spacing:.12em;text-transform:uppercase;background:rgba(0,0,0,.4);padding:3px 8px;border-radius:999px;color:#ffc94a}
+.qlog{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:320px;overflow:auto}
+.qlog li{display:grid;grid-template-columns:26px 1fr auto;gap:2px 10px;align-items:center;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.07)}
+.qlog li.off{display:block;opacity:.6}
+.qlog .num{grid-row:span 2;display:grid;place-items:center;width:26px;height:26px;border-radius:8px;background:rgba(255,255,255,.12);font-size:15px}
+.qlog em{font:400 18px var(--display);font-style:normal;letter-spacing:.04em}.qlog em.sim{color:#2fe08a}.qlog em.nao{color:#ff6b7d}.qlog em.talvez{color:#ffc94a}
+.qlog small{grid-column:2/4;color:rgba(255,255,255,.6);font-size:11.5px}
+.qpend{margin-top:12px;padding:14px;border-radius:16px;background:linear-gradient(135deg,rgba(255,201,74,.16),rgba(177,140,255,.1));border:2px solid rgba(255,201,74,.5);display:grid;gap:8px}
+.qpend b{font:400 24px/1.1 var(--display)}.qvote{gap:8px}.qvote .btn{flex:1;font-size:17px;min-height:50px}
+.qwrong{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.qhelp{margin:0 0 8px;opacity:.8}
 /* ==================== VISUAL "DIA DE JOGO" ====================
    Camada de design comum a todos os jogos. Cada jogo só define as cores
    (--acc, --acc2) e o texto da faixa que corre no topo (--tick).          */
@@ -595,5 +643,110 @@ svg.ico{width:1.2em;height:1.2em;vertical-align:-.22em;flex:none;color:var(--acc
  header.top .btn.sm{padding-left:9px;padding-right:9px}
  header.top{gap:5px}
 }
+/* ==================== MODO CLARO (html.light) ==================== */
+html.light{--bg:#f2eee6;--bg2:#e9e3d6;--surface:#ffffff;--surface2:#f5f1e9;--line:rgba(24,22,30,.14);--line2:rgba(24,22,30,.2);--ink:#17181d;--muted:#5b5f6b;
+  --paper:#f2eee6;--panel:#ffffff;--panel2:#f4efe6;--edge:rgba(20,20,30,.13);--hard:#1a1a1f;--shadow:0 10px 26px rgba(40,30,10,.12);color-scheme:light}
+html.light,html.light body{background:var(--paper)!important;color:var(--ink)}
+html.light body{background:
+  radial-gradient(1100px 520px at 0% -10%,color-mix(in srgb,var(--acc) 18%,transparent),transparent 65%),
+  radial-gradient(900px 520px at 100% 0%,color-mix(in srgb,var(--acc2) 16%,transparent),transparent 60%),
+  var(--paper)!important}
+html.light body::before{opacity:.05;mix-blend-mode:multiply}
+html.light body::after{opacity:.25}
+html.light .top,html.light header.top{background:rgba(255,253,248,.92)!important;box-shadow:0 1px 0 var(--edge),0 6px 20px rgba(40,30,10,.06)}
+html.light .card,html.light .banner,html.light .mbox,html.light .sheetbox,html.light .sheetbox2,html.light .modal>div,html.light [class*="feat"]>*,html.light .wins>*,html.light .st2,html.light .poster,html.light .edsec{background:var(--panel)!important;color:var(--ink);border-color:var(--edge)!important;box-shadow:0 2px 0 rgba(0,0,0,.04),0 12px 28px -14px rgba(40,30,10,.25)!important}
+html.light .btn{background:#fff!important;color:var(--ink)!important;border-color:rgba(20,20,30,.22)!important}
+html.light .btn:hover:not(:disabled){background:#fbf8f1!important}
+html.light .btn.gold{background:var(--acc)!important;color:var(--on-acc)!important;border-color:var(--hard)!important}
+html.light .btn.ghost{background:transparent!important}
+html.light input,html.light select,html.light textarea{background:#fff!important;color:var(--ink)!important;border-color:rgba(20,20,30,.2)!important}
+html.light [class^="hero"] p,html.light [class*=" hero"] p{color:#3a3d47!important}
+html.light [class^="hero"] h1,html.light [class*=" hero"] h1{text-shadow:3px 3px 0 rgba(0,0,0,.12)}
+html.light [class^="hero"] h1 b,html.light [class^="hero"] h1 em,html.light [class*=" hero"] h1 b,html.light [class*=" hero"] h1 em{-webkit-text-fill-color:color-mix(in srgb,var(--acc) 78%,#000)!important;color:color-mix(in srgb,var(--acc) 78%,#000)!important}
+html.light .hstats{background:#fff}
+html.light .hstats span,html.light .hstats small{color:var(--muted)!important}
+html.light .hstats b,html.light .hstats .num{color:color-mix(in srgb,var(--acc) 75%,#000)!important}
+html.light .muted,html.light .small.muted{color:var(--muted)!important}
+html.light .chip,html.light .pill{background:#fff;color:var(--ink);border-color:var(--edge)}
+html.light .bnav{background:rgba(255,253,248,.95)!important;border-top-color:var(--edge)!important}
+html.light .bnav button.on svg{color:color-mix(in srgb,var(--acc) 80%,#000)}
+html.light .msgs,html.light .chat .msgs{background:var(--surface2)!important}
+html.light .flash{background:color-mix(in srgb,var(--acc) 10%,#fff)!important;color:var(--ink)}
+html.light .dica{background:color-mix(in srgb,var(--acc) 9%,#fff)}
+html.light .dica>b{color:color-mix(in srgb,var(--acc) 70%,#000)}
+html.light .sec h2,html.light h2,html.light h3{color:var(--ink)}
+html.light .sec h2::before{color:color-mix(in srgb,var(--acc) 75%,#000)!important}
+html.light .toast{background:#17181d!important;color:#fff!important}
+html.light .qrcode{color:color-mix(in srgb,var(--acc2) 60%,#000)}
+/* tabuleiros, mapas e cartas continuam no visual próprio (eles já são "objetos" coloridos) */
+html.light .hboard,html.light .mapbox,html.light .stage3d{--ink:#f4f1ea}
+/* botão de tema */
+.thm svg{width:18px;height:18px}
+@media (max-width:440px){header.top:has(.chip) .thm{display:none}}
+html.thm-anim,html.thm-anim *{transition:background-color .35s,color .35s,border-color .35s!important}
+html.light .brand{color:var(--ink)!important}
+html.light .brand b,html.light .brand em{color:color-mix(in srgb,var(--acc) 72%,#000)!important}
+html.light .hero,html.light[data-theme=claro] .hero2{background:radial-gradient(700px 360px at 85% 10%,color-mix(in srgb,var(--acc) 22%,transparent),transparent 70%),radial-gradient(600px 300px at 10% 0,color-mix(in srgb,var(--acc2) 22%,transparent),transparent 70%),linear-gradient(160deg,#fffdf8,#f3eee4)!important;border-color:var(--edge)!important;box-shadow:0 18px 44px -20px rgba(40,30,10,.3)!important}
+html.light .hero::after{opacity:.35}
+html.light .hero-stats div{background:#fff!important;border-color:var(--edge)!important}
+html.light .hero-stats span{color:var(--muted)!important}
+html.light .hero-stats b{color:color-mix(in srgb,var(--acc) 70%,#000)!important}
+html.light .hero h1,html.light .hero2 h1{color:var(--ink)!important}
+html.light .hero p,html.light .hero2 p{color:#3a3d47!important}
+html.light .bname{background:none!important;-webkit-text-fill-color:currentColor;color:var(--ink)!important}
+/* peças de jogo (cartas, placares, cards de jogador, tabuleiros) continuam escuras no modo claro: são objetos, não página */
+html.light :is(.pcard,.ccard,.stage3d,.hstop,.gcard,.sb,.pa-c,.tc4,.mp-art,.chalk,.tside,.p-art,.sboard,.champ2,.poster,.kits button,.dk7a,.live,.mymini,.reveal4,.mesa,.myhand){--ink:#f4f1ea;--muted:#a7abb6;--line:rgba(255,255,255,.12);color:#f4f1ea}
+html.light :is(.pcard,.ccard,.gcard,.tc4) .pill,html.light :is(.pcard,.ccard,.gcard) .chip{background:rgba(255,255,255,.08);color:#f4f1ea;border-color:rgba(255,255,255,.18)}
+html.light table th{color:var(--muted)}
+html.light .dica{background:color-mix(in srgb,var(--acc) 10%,#fff)!important}
+/* textos que eram brancos fixos: no claro usam a tinta da página (dentro das peças escuras a tinta continua clara) */
+html.light #app :is(.log div,.ft span,.chip b,.camrow .btn,.tagw,.ahead span,.ahead b,.qo,label.f,.f,.seg button,.kitl,.kitsel,.kitsel b,.spinres span,.incs span,.mleg .hl,.tvbar span,.p-txt b,.p-txt span,.vsmid b,.tside .btn,.card p,.card p b,.card b,.card span:not([class]),.who .tagw,.row>b){color:var(--ink)!important}
+html.light #app :is(.spinres .num,.pv .num,.mine .num,.sr .tot,.sr .plus,.chip .num,.num.big){color:color-mix(in srgb,var(--acc) 70%,#000)!important}
+html.light #app svg text{fill:revert-layer}
+html.light #app details span em{color:color-mix(in srgb,var(--acc) 70%,#000)!important}
+html.light #app .legend span{color:var(--ink)!important}
+html.light :is(.board,.prow,.bars,.clock){--ink:#f4f1ea;--muted:#a7abb6;color:#f4f1ea}
+html.light #app .pmoney{color:color-mix(in srgb,var(--acc) 70%,#000)!important}
+/* transição de tela */
+#app.scr-in main>*,#app.scr-in>section,#app.scr-in .wrap>*{animation:scrIn .5s cubic-bezier(.2,.8,.2,1) both}
+#app.scr-in main>*:nth-child(2),#app.scr-in .wrap>*:nth-child(2){animation-delay:.05s}
+#app.scr-in main>*:nth-child(3),#app.scr-in .wrap>*:nth-child(3){animation-delay:.1s}
+#app.scr-in main>*:nth-child(n+4),#app.scr-in .wrap>*:nth-child(n+4){animation-delay:.14s}
+@keyframes scrIn{from{opacity:0;transform:translateY(14px) scale(.995)}}
+.modal>*,.sheetbox,.sheetbox2,.qrmodal .mbox{animation:popIn .28s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes popIn{from{opacity:0;transform:translateY(10px) scale(.96)}}
+@media (prefers-reduced-motion:reduce){#app.scr-in *{animation:none!important}}
+
+/* cartas com textura de papel e brilho */
+.oc::after,.ncard::before,.tcard::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:4;
+  background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.28) 47%,rgba(255,255,255,.06) 53%,transparent 62%) no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size:260% 100%,150px 150px;background-position:130% 0,0 0;mix-blend-mode:overlay;opacity:.75;transition:background-position .9s cubic-bezier(.2,.8,.2,1)}
+.oc:hover::after,.ncard:hover::before,.tcard:hover::before{background-position:-40% 0,0 0}
+.tc4,.oc,.pcard,.ncard,.tcard,.gcard,.ccard{box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -2px 0 rgba(0,0,0,.28),0 10px 22px -10px rgba(0,0,0,.55)}
+.tc4:hover,.gcard:hover{transform:translateY(-2px) rotate(-.4deg)}
+.tc4,.gcard{transition:transform .2s cubic-bezier(.2,.8,.2,1)}
+/* logo completo na capa */
+.hlogo{display:block;margin:0 0 6px;line-height:0}
+.hlogo svg.marca{width:min(420px,100%);height:auto;filter:drop-shadow(0 10px 22px rgba(0,0,0,.35));animation:logoIn .8s cubic-bezier(.2,.9,.3,1.25) both}
+h1.hlogo{font-size:0!important;text-shadow:none!important}
+h1.hlogo svg.marca{width:min(520px,100%)}
+.kart.hlogo svg.marca{width:100%;max-width:440px;margin:0 auto;display:block}
+@keyframes logoIn{from{opacity:0;transform:translateY(-10px) scale(.94)}}
+@media (max-width:640px){.hlogo svg.marca{width:min(320px,100%)}}
+.brand svg{border-radius:22%}
 
 :root{--acc:#b18cff;--acc2:#ffc94a;--tick:"CONCENTRAÇÃO ★ SUPER TRUNFO ★ OLHEIRO ★ STOP DA BOLA ★ A RESENHA ANTES DO JOGO ★ CONCENTRAÇÃO ★ SUPER TRUNFO ★ OLHEIRO ★ STOP DA BOLA ★ A RESENHA ANTES DO JOGO ★ CONCENTRAÇÃO ★ SUPER TRUNFO ★ OLHEIRO ★ STOP DA BOLA ★ A RESENHA ANTES DO JOGO ★ CONCENTRAÇÃO ★ SUPER TRUNFO ★ OLHEIRO ★ STOP DA BOLA ★ A RESENHA ANTES DO JOGO ★ CONCENTRAÇÃO ★ SUPER TRUNFO ★ OLHEIRO ★ STOP DA BOLA ★ A RESENHA ANTES DO JOGO ★ CONCENTRAÇÃO ★ SUPER TRUNFO ★ OLHEIRO ★ STOP DA BOLA ★ A RESENHA ANTES DO JOGO ★ CONCENTRAÇÃO ★ SUPER TRUNFO ★ OLHEIRO ★ STOP DA BOLA ★ A RESENHA ANTES DO JOGO ★ CONCENTRAÇÃO ★ SUPER TRUNFO ★ OLHEIRO ★ STOP DA BOLA ★ A RESENHA ANTES DO JOGO ★ ";--wm:"CONCENTRAÇÃO"}
+/* ==== TEMA DO JOGO ==== */
+/* Concentração: mesa de jogo de feltro, madeira e dourado */
+:root{--display:"Playfair Display",Georgia,serif;--num:"Playfair Display","Big Shoulders Display",serif;--paper:#0b3420;--panel:rgba(5,28,17,.78);--panel2:#114a2f;--ink:#f6f0dc;--muted:#b9c7b4;--edge:rgba(241,212,138,.28);--acc:#e9c46a;--acc2:#c8102e;--on-acc:#2a180c;--hard:#1a0f06}
+html.light{--paper:#e8dcc0;--panel:#fbf6e8;--panel2:#efe5cc;--ink:#2a180c;--muted:#6b5a44;--edge:rgba(120,80,30,.3);--acc:#a8741e;--acc2:#9e1b2b;--on-acc:#fff;--hard:#3b2414}
+body{background:radial-gradient(ellipse 80% 60% at 50% 35%,#1d7a4c,#0d3d26 65%,#06200f)!important;background-attachment:fixed!important}
+html.light body{background:radial-gradient(ellipse 80% 60% at 50% 35%,#f6edd6,#e2d3b0 70%,#cdb98d)!important}
+h1,h2,h3{text-transform:none!important;font-weight:900!important;letter-spacing:.005em!important}
+.top,header.top{background:linear-gradient(#3b2414,#2a180c)!important;box-shadow:0 3px 0 #b8892e!important}
+.top::before{display:none}
+.card{border-radius:14px!important;border:1.5px solid var(--edge)!important;background:var(--panel)!important;box-shadow:0 18px 40px rgba(0,0,0,.4),inset 0 0 0 4px rgba(241,212,138,.06)!important}
+.btn.gold{background:linear-gradient(#f1d48a,#b8892e)!important;color:#2a180c!important;border-color:#6b4a12!important;font-family:var(--num)!important;text-transform:none!important;font-weight:900!important;letter-spacing:.01em}
+.kick,.eyebrow{font-family:var(--num)!important;font-style:italic;font-weight:700!important;letter-spacing:.06em!important;background:transparent!important;color:var(--acc)!important;border-bottom:1px solid var(--acc);border-radius:0!important;-webkit-mask:none!important;padding:2px 0!important}
+.brand b,.brand em{color:var(--acc)!important}
+/* ==== /TEMA ==== */

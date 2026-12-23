@@ -1,13 +1,17 @@
-/* ================= Concentração: telas dos 3 jogos ================= */
+/* ================= Concentração: telas dos 4 jogos ================= */
 const MODES = {
   trunfo: { n: "Super Trunfo", ic: "🃏", tag: "Cartas", d: "Cartas de craques com dados de verdade. Escolha o atributo e leve as cartas de todo mundo." },
   codinome: { n: "Olheiro", ic: "🔎", tag: "Times", d: "Dois times, um olheiro em cada. Dê uma dica de uma palavra e ache os seus nomes no tabuleiro." },
-  stop: { n: "Stop da Bola", ic: "✋", tag: "Rapidez", d: "Sorteia uma letra e todo mundo corre: jogador, clube, estádio, técnico, narrador..." }
+  stop: { n: "Stop da Bola", ic: "✋", tag: "Rapidez", d: "Sorteia uma letra e todo mundo corre: jogador, clube, estádio, técnico, narrador..." },
+  quem: { n: "Quem sou eu?", ic: "🕵️", tag: "Adivinhe", d: "Todo mundo vê o craque, menos um. Ele pergunta, a galera responde sim ou não, e ele tenta adivinhar." }
 };
 const DECK_N = { mundo: ["🌍", "Craques do mundo", "Os 260 melhores do planeta"], brasileirao: ["🇧🇷", "Brasileirão", "Só quem joga a Série A"], brasil: ["💛", "Brasileiros", "Brasileiros em qualquer liga"], promessas: ["🌱", "Promessas", "Até 21 anos"], premier: ["🦁", "Premier League", "Só a liga inglesa"], sul: ["🌎", "Sul-Americanos", "Só jogadores da Conmebol"], kings: ["👑", "Kings League", "Ataque, defesa, decisivo, partidas e gols"] };
 const COD_N = { tudo: ["🎲", "Tudo misturado", "Jogadores, clubes, estádios, lendas e resenha"], br: ["🇧🇷", "Futebol brasileiro", "Só Brasileirão: jogadores, clubes e estádios"], mundo: ["🌍", "Futebol internacional", "Craques, clubes e estádios lá de fora"], lendas: ["👑", "Lendas", "Só os grandes da história"], resenha: ["📣", "Resenha", "Gírias, jogadas e termos do futebol"], kings: ["🟣", "Kings League", "Jogadores, presidentes e times da Kings do mundo todo"] };
 const TITK = { l: ["🏆", "Liga nacional"], u: ["⭐", "Champions League"], b: ["🏅", "Libertadores"], x: ["🥈", "Liga Europa"], m: ["🌐", "Mundial de Clubes"], w: ["🌍", "Copa do Mundo"], e: ["🇪🇺", "Eurocopa"], a: ["🌎", "Copa América"] };
-const TEAM = [{ n: "Vermelho", c: "#ff4d61" }, { n: "Azul", c: "#3fa9f5" }];
+const TEAM = [{ n: "Vermelho", c: "#ff4d61" }, { n: "Azul", c: "#3fa9f5" }, { n: "Verde", c: "#19c37d" }];
+function nTeams() { return (S && S.g && S.g.nT) || (S && S.settings && S.settings.codTeams) || 2; }
+function teamIdx() { return Array.from({ length: nTeams() }, (_, k) => k); }
+function keyTeamC(k) { return k === 4 ? 2 : k < 2 ? k : null; }
 const POSN = { GOL: "Goleiro", ZAG: "Zagueiro", LD: "Lateral-direito", LE: "Lateral-esquerdo", VOL: "Volante", MC: "Meio-campo", MEI: "Meia", PD: "Ponta-direita", PE: "Ponta-esquerda", SA: "Segundo atacante", ATA: "Atacante", DEF: "Defensor" };
 function crestImg(cid, cls) { return cid ? `<img class="crimg ${cls || ""}" src="https://tmssl.akamaized.net/images/wappen/head/${cid}.png" alt="" loading="lazy" onerror="this.style.display='none'">` : ""; }
 /* fotos dos jogadores: Transfermarkt (craques) e CDN da Kings League (fotos do Kings League Scout) */
@@ -78,7 +82,7 @@ function cardHTML(c, o) {
   const attrs = (S && S.g && S.g.attrs) || (c.kings ? [["ovr", "Overall"], ["at", "Ataque"], ["df", "Defesa"], ["dec", "Decisivo"], ["pm", "Partidas"], ["g", "Gols"], ["h", "Altura"]] : [["ovr", "Overall"], ["pot", "Potencial"], ["val", "Valor de mercado"], ["tit", "Títulos"], ["intl", "Títulos internacionais"], ["age", "Experiência"]]);
   const shown = o.only ? attrs.filter(a => a[0] === o.only) : attrs;
   const ca = c.ca || "#2a3a5a", cb = c.cb || "#fff";
-  return `<div class="tc4 ${tier} ${o.win ? "win" : ""} ${o.lose ? "lose" : ""} ${o.only ? "compact" : ""} ${o.cls || ""}" style="--ca:${ca};--cb:${cb};${o.style || ""}">
+  return `<div class="tc4 ${tier} ${o.win ? "win" : ""} ${o.lose ? "lose" : ""} ${o.only ? "compact" : ""} ${o.cls || ""}" style="--ca:${ca};--cb:${cb};${o.style || ""}">${["gold", "kings", "stc"].includes(tier) ? `<i class="holo"></i>` : ""}
     <div class="tc-top"><div class="tc-ovr"><b class="num">${c.ovr}</b><span>${esc(c.pos)}</span></div>
       ${(() => { const u = fotoURL(c), js = jersey(ca, cb, c.n, "", c.kings ? null : c.club); return u ? `<div class="tc-art has-ph ${c.kings ? "kph" : "tph"}" data-ph><div class="tc-ph"><img src="${u}" alt="" loading="lazy" referrerpolicy="no-referrer" ${PHFAIL}></div><span class="tc-js">${js}</span></div>` : `<div class="tc-art">${js}</div>`; })()}
       <div class="tc-ids">${c.kings ? kingsBadge(c.club) : crestImg(c.cid, "lg")}${flagImg(c.nat)}<span class="code">${esc(c.code || "")}</span></div></div>
@@ -98,14 +102,14 @@ function topBar() {
   const code = S ? `<span class="chip">${mob ? "" : "Sala "}<b>${codeTxt(S.code)}</b>${mob ? "" : `<button class="btn sm ghost icb" data-a="copy">${ic("link")} Link</button>`}</span>` : "";
   const mode = S && S.phase !== "lobby" && S.g ? `<span class="chip mchip">${MODES[S.g.kind].ic} ${mob ? "" : MODES[S.g.kind].n}</span>` : "";
   return `<header class="top"><div class="wrap"><div class="brand" data-a="home">${LOGO}${S && mob ? "" : `<span class="bname">Concentração</span>`}</div>${code}${mode}<span class="spacer"></span>
-    <button class="btn sm ghost icb ${UI.streamer ? "on" : ""}" data-a="streamer" title="Modo streamer (esconde o código da sala)">${ico(UI.streamer ? "olhox" : "olho")}</button><button class="btn sm ghost icb" data-a="mute">${ic(UI.mute ? "mute" : "sound")}</button><button class="btn sm ghost icb" data-a="rules">${ic("help")}${mob ? "" : " Regras"}</button>
+    ${thmBtn()}<button class="btn sm ghost icb ${UI.streamer ? "on" : ""}" data-a="streamer" title="Modo streamer (esconde o código da sala)">${ico(UI.streamer ? "olhox" : "olho")}</button><button class="btn sm ghost icb" data-a="mute">${ic(UI.mute ? "mute" : "sound")}</button><button class="btn sm ghost icb" data-a="rules">${ic("help")}${mob ? "" : " Regras"}</button>
     ${S ? `<button class="btn sm ${UI.leaveAsk ? "red" : "ghost"} icb" data-a="leave">${ic("exit")}${UI.leaveAsk ? " Sair mesmo?" : mob ? "" : " Sair"}</button>` : ""}</div></header>`;
 }
 function room() {
   const spect = !me() ? `<div class="flash" style="margin-top:14px">👀 ${S.phase === "lobby" ? "Entrando na sala..." : "A partida já começou: você está assistindo."}</div>` : "";
   if (S.phase === "lobby") return spect + lobbyView();
   if (S.phase === "final") return spect + finalView();
-  const v = S.g.kind === "trunfo" ? trunfoView() : S.g.kind === "codinome" ? codView() : stopView();
+  const v = S.g.kind === "trunfo" ? trunfoView() : S.g.kind === "codinome" ? codView() : S.g.kind === "quem" ? quemView() : stopView();
   const host = isHost() ? `<div class="row"><button class="btn sm ghost" data-a="endgame">${UI.endAsk ? "Encerrar mesmo?" : "Encerrar partida"}</button></div>` : "";
   const stepKey = S.g.kind + S.g.round + S.g.step; if (UI.mtKey !== stepKey) { if (UI.mtKey && UI.mt === "placar") UI.mt = "jogo"; UI.mtKey = stepKey; }
   const mt = UI.mt || "jogo", unread = chatUnread();
@@ -115,7 +119,7 @@ function room() {
 function sidePanel() {
   const G = S.g;
   let score = "";
-  if (G.kind === "codinome") score = [0, 1].map(tm => `<div class="card col teamcard" style="--c:${TEAM[tm].c}"><div class="row"><span class="tjs">${jersey(TEAM[tm].c, "#fff", "", tm ? "2" : "1")}</span><h3>Time ${TEAM[tm].n}</h3><span class="spacer"></span><div class="left"><b class="num">${G.left[tm]}</b><small>faltam</small></div></div><div class="people">${S.players.filter(p => p.team === tm).map(p => `<div>${tag(p.pid)}${p.cap ? `<span class="pill">🔎 olheiro</span>` : ""}</div>`).join("")}</div></div>`).join("");
+  if (G.kind === "codinome") score = teamIdx().map(tm => `<div class="card col teamcard ${G.out && G.out[tm] ? "tout" : ""}" style="--c:${TEAM[tm].c}"><div class="row"><span class="tjs">${jersey(TEAM[tm].c, "#fff", "", String(tm + 1))}</span><h3>Time ${TEAM[tm].n}</h3><span class="spacer"></span>${G.out && G.out[tm] ? `<span class="pill bad">fora</span>` : `<div class="left"><b class="num">${G.left[tm]}</b><small>faltam</small></div>`}</div><div class="people">${S.players.filter(p => p.team === tm).map(p => `<div>${tag(p.pid)}${p.cap ? `<span class="pill">🔎 olheiro</span>` : ""}</div>`).join("")}</div></div>`).join("");
   else { const rk = S.players.slice().sort((a, b) => (G.kind === "trunfo" ? (G.counts[b.pid] || 0) - (G.counts[a.pid] || 0) : b.pts - a.pts)); score = `<div class="card col"><h3>${G.kind === "trunfo" ? "Cartas na mão" : "Placar"}</h3><div class="board">${rk.map((p, i) => `<div class="${p.pid === MYPID ? "mine" : ""} ${online(p.pid) ? "" : "off"}"><span class="pos num">${i + 1}</span>${tag(p.pid)}<span class="spacer"></span><b class="num">${G.kind === "trunfo" ? (G.counts[p.pid] || 0) : p.pts}</b></div>`).join("")}</div>${G.kind === "trunfo" && G.potN ? `<span class="small muted">Monte: ${G.potN} ${G.potN === 1 ? "carta" : "cartas"}</span>` : ""}</div>`; }
   return `<div class="mt-placar col">${score}</div><div class="mt-chat col">${chatBox()}</div>`;
 }
@@ -124,6 +128,7 @@ function sidePanel() {
 function posterArt(k) {
   if (k === "trunfo") { const L = [CRAQUES[0], CRAQUES[2], CRAQUES[4]]; return `<div class="pa-cards">${L.map((c, i) => `<div class="pa-c c${i} ${fotoURL({ pid: c[16] }) ? "has-ph" : ""}" data-ph style="--ca:${c[14]};--cb:${c[15]}"><b class="num">${c[6]}</b>${fotoURL({ pid: c[16] }) ? `<img class="paph" src="${fotoURL({ pid: c[16] })}" alt="" loading="lazy" referrerpolicy="no-referrer" ${PHFAIL}>` : ""}${jersey(c[14], c[15], c[0], "", c[1])}<span>${esc(c[0].split(" ").slice(-1)[0])}</span></div>`).join("")}</div>`; }
   if (k === "codinome") { const cols = ["r", "b", "n", "r", "x", "b", "n", "r", "b", "n", "b", "r", "n", "b", "r"]; return `<div class="pa-board">${cols.map((c, i) => `<i class="${c}" style="animation-delay:${i * 0.12}s"></i>`).join("")}<span class="pa-lupa">🔎</span></div>`; }
+  if (k === "quem") return `<div class="pa-quem"><div class="pq-card"><span>?</span></div><ol><li>🇧🇷 Brasil</li><li>⚽ Atacante, canhoto</li><li>🏟️ Joga na Premier</li><li class="dim">…</li></ol></div>`;
   return `<div class="pa-stop"><div class="led"><b>M</b></div><div class="pa-ans"><span>⚽ Messi</span><span>🏟️ Maracanã</span><span>🛡️ Milan</span><span class="ok">+15</span></div></div>`;
 }
 function inviteView() {
@@ -133,8 +138,8 @@ function homeView() {
   if (UI.invite && !NET.code) return inviteView();
   return `<section class="hero7"><div class="h7txt">
       <span class="kick">A resenha antes do jogo</span>
-      <h1>Concen<em>tração</em></h1>
-      <p>Véspera de jogo, todo mundo no hotel e ninguém com sono. Escolhe um dos três jogos abaixo, manda o link no grupo e cada um joga do próprio celular.</p>
+      <h1 class="hlogo" aria-label="Concentração">${MARCA}</h1>
+      <p>Véspera de jogo, todo mundo no hotel e ninguém com sono. Escolhe um dos quatro jogos abaixo, manda o link no grupo e cada um joga do próprio celular.</p>
       <div class="row hcta"><a class="btn gold big" href="#jogar">Criar uma sala</a><button class="btn big" data-a="rules">Como funciona</button></div>
       <div class="hstats"><div><b class="num">${CRAQUES.length + KINGS.length}</b><span>cartas de jogadores</span></div><div><b class="num">${STOP_CATS.length}</b><span>temas no Stop</span></div><div><b class="num">12</b><span>pessoas por sala</span></div></div></div>
     <div class="h7art" aria-hidden="true"><div class="lamp"></div><div class="table">${[CRAQUES[1], CRAQUES[0], CRAQUES[3]].map((c, i) => `<div class="hc hc${i}">${cardHTML({ n: c[0], pid: c[16], club: c[1], cid: c[2], pos: c[3], age: c[4], nat: c[5], ovr: c[6], pot: c[7], val: c[8], tit: c[9], intl: 0, pe: c[10], ts: c[12], liga: c[13], ca: c[14], cb: c[15], code: i === 1 ? "ST" : ["2A", "", "5C"][i], st: i === 1 }, { only: "ovr" })}</div>`).join("")}</div></div></section>
@@ -164,14 +169,17 @@ function lobbyView() {
     <label class="f">Limite de rodadas${seg("maxRounds", st.maxRounds, [[25, "25"], [40, "40"], [60, "60"], [0, "Sem limite"]], dis)}</label></div>`;
   if (m === "codinome") opts = `<label class="f">Modo do tabuleiro</label><div class="decks7 cm">${Object.entries(COD_N).map(([k, d]) => `<button class="dk7 ${st.codMode === k ? "on" : ""}" data-a="set" data-k="codMode" data-v="${k}" ${dis ? "disabled" : ""}><b>${d[0]} ${d[1]}</b><small>${d[2]}</small></button>`).join("")}</div>
     <div class="grid2"><label class="f">Tempo do olheiro${seg("tClue", st.tClue, [[60, "1 min"], [120, "2 min"], [180, "3 min"], [0, "Livre"]], dis)}</label><label class="f">Tempo para chutar${seg("tGuess", st.tGuess, [[60, "1 min"], [120, "2 min"], [180, "3 min"], [0, "Livre"]], dis)}</label></div>
-    ${S.hostPid === MYPID ? `<div class="sortbar"><button class="btn gold" data-a="teamsort">🎲 Sortear os times</button><span class="small muted">Divide todo mundo em dois times e escolhe um olheiro em cada.</span></div>` : ""}
-    <div class="vsboard">${[0, 1].map(tm => { const L = S.players.filter(p => p.team === tm), cap = L.find(p => p.cap), rest = L.filter(p => !p.cap), mine = me() && me().team === tm;
+    <label class="f">Times${seg("codTeams", st.codTeams || 2, [[2, "2 times"], [3, "3 times"]], dis)}<span class="small muted">${(st.codTeams || 2) === 3 ? "Três times disputam o mesmo tabuleiro. Quem achar o gol contra está fora; os outros seguem." : "O clássico: Vermelho contra Azul."}</span></label>
+    ${S.hostPid === MYPID ? `<div class="sortbar"><button class="btn gold" data-a="teamsort">🎲 Sortear os times</button><span class="small muted">Divide todo mundo em ${(st.codTeams || 2) === 3 ? "três times" : "dois times"} e escolhe um olheiro em cada.</span></div>` : ""}
+    <div class="vsboard ${(st.codTeams || 2) === 3 ? "t3" : ""}">${teamIdx().map(tm => { const L = S.players.filter(p => p.team === tm), cap = L.find(p => p.cap), rest = L.filter(p => !p.cap), mine = me() && me().team === tm;
       return `<div class="tside t${tm} ${mine ? "mine" : ""}" style="--c:${TEAM[tm].c}">
-        <div class="tsh"><span class="tsj">${jersey(TEAM[tm].c, "#fff", "", tm ? "2" : "1")}</span><div><small>${L.length} ${L.length === 1 ? "jogador" : "jogadores"}</small><b>Time ${TEAM[tm].n}</b></div></div>
+        <div class="tsh"><span class="tsj">${jersey(TEAM[tm].c, "#fff", "", String(tm + 1))}</span><div><small>${L.length} ${L.length === 1 ? "jogador" : "jogadores"}</small><b>Time ${TEAM[tm].n}</b></div></div>
         <div class="tslot cap ${cap ? "" : "empty"}"><span class="tsl">🔎 Olheiro</span>${cap ? `<span class="tpl">${tag(cap.pid)}</span>` : mine ? `<button class="btn sm gold" data-a="cap">Ser o olheiro</button>` : `<span class="small muted">vaga aberta</span>`}</div>
         <div class="tslot"><span class="tsl">⚽ No campo</span><div class="tpls">${rest.map(p => `<span class="tpl">${tag(p.pid)}${p.pid === MYPID ? ` <button class="lnk" data-a="cap">virar olheiro</button>` : ""}</span>`).join("") || `<span class="small muted">ninguém ainda</span>`}</div></div>
         ${mine ? `<span class="tyou">Você está aqui</span>` : `<button class="btn tjoin" data-a="team" data-v="${tm}">Jogar no ${TEAM[tm].n}</button>`}</div>`; }).join(`<div class="vsmid"><b>VS</b></div>`)}</div>
     <span class="small muted">Cada time precisa de pelo menos 2 pessoas: o olheiro (dá as dicas) e quem chuta.</span>`;
+  if (m === "quem") opts = `<div class="grid2"><label class="f">Voltas${seg("qVoltas", st.qVoltas || 1, [[1, "1 vez cada"], [2, "2 vezes cada"], [3, "3 vezes cada"]], dis)}</label><label class="f">Craques${seg("qDeck", st.qDeck || "mundo", [["mundo", "Do mundo"], ["brasileirao", "Brasileirão"], ["brasil", "Brasileiros"]], dis)}</label></div>
+    <div class="howq"><b>Como funciona:</b> em cada rodada um jogador é o "adivinhador". Todo mundo vê o craque, menos ele. Ele faz perguntas de sim ou não (até 12) e o resto responde. Quando souber, chuta o nome (3 chutes). Quanto menos perguntas, mais pontos, e quem respondeu também ganha +1 se ele acertar.</div>`;
   if (m === "stop") opts = `<div class="grid2"><label class="f">Rodadas${seg("rounds", st.rounds, [[3, "3"], [5, "5"], [6, "6"], [8, "8"], [10, "10"]], dis)}</label><label class="f">Tempo para escrever${seg("tWrite", st.tWrite, [[60, "1 min"], [90, "1min30"], [120, "2 min"], [180, "3 min"]], dis)}</label></div>
     <div class="row"><label class="f" style="margin:0">Temas (${st.cats.length} de ${STOP_CATS.length})</label><span class="spacer"></span>${h ? `<button class="btn sm" data-a="set" data-k="catsAll" data-v="1">Todos</button><button class="btn sm ghost" data-a="set" data-k="catsAll" data-v="0">Padrão</button>` : ""}</div>
     <div class="catpick">${STOP_CATS.map(c => `<button class="${st.cats.includes(c.id) ? "on" : ""}" data-a="set" data-k="cat" data-v="${c.id}" ${dis ? "disabled" : ""}><i>${c.ic}</i><span>${esc(c.n)}</span></button>`).join("")}</div>
@@ -211,16 +219,16 @@ function trunfoView() {
 const WK = { j: ["⚽", "Jogador"], c: ["🛡️", "Clube"], e: ["🏟️", "Estádio"], l: ["👑", "Lenda"], t: ["📣", "Resenha"], k: ["🟣", "Kings League"], kt: ["🟣", "Time da Kings"], kp: ["🎙️", "Presidente"] };
 function codView() {
   const G = S.g, my = me(), cap = my && my.cap, myTeam = my ? my.team : -1, myTurn = myTeam === G.turn, tc = TEAM[G.turn];
-  const head = `<section class="chalk" style="--c:${tc.c}"><div class="ch-l"><span class="kick">Vez do time ${tc.n} · ${COD_N[G.mode] ? COD_N[G.mode][1] : ""}</span>${G.step === "clue" ? `<h2>${cap && myTurn ? "Dê a dica!" : "O olheiro está pensando…"}</h2>` : `<h2 class="clue">“${esc(G.clue.w)}” <b class="num">${G.clue.n}</b></h2><p>${G.guesses} ${G.guesses === 1 ? "chute" : "chutes"} · pode chutar até ${G.clue.n + 1}</p>`}</div><div class="ch-r">${dlEl(G.dl)}<div class="ch-sc">${[0, 1].map(t => `<span style="--c:${TEAM[t].c}"><b class="num">${G.left[t]}</b>${TEAM[t].n}</span>`).join("")}</div></div></section>`;
+  const head = `<section class="chalk" style="--c:${tc.c}"><div class="ch-l"><span class="kick">Vez do time ${tc.n} · ${COD_N[G.mode] ? COD_N[G.mode][1] : ""}</span>${G.step === "clue" ? `<h2>${cap && myTurn ? "Dê a dica!" : "O olheiro está pensando…"}</h2>` : `<h2 class="clue">“${esc(G.clue.w)}” <b class="num">${G.clue.n}</b></h2><p>${G.guesses} ${G.guesses === 1 ? "chute" : "chutes"} · pode chutar até ${G.clue.n + 1}</p>`}</div><div class="ch-r">${dlEl(G.dl)}<div class="ch-sc">${teamIdx().map(t => `<span style="--c:${TEAM[t].c}" class="${G.out && G.out[t] ? "tout" : ""}"><b class="num">${G.out && G.out[t] ? "✕" : G.left[t]}</b>${TEAM[t].n}</span>`).join("")}</div></div></section>`;
   const form = cap && myTurn && G.step === "clue" ? `<div class="card row clueform"><input type="text" id="cw" maxlength="24" placeholder="Dica (uma palavra)" autocomplete="off" style="flex:1"><select id="cn">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(n => `<option value="${n}">${n}</option>`).join("")}</select><button class="btn gold" data-a="clue">Dar dica</button></div><span class="small muted">A dica não pode ser uma palavra que está no tabuleiro.</span>` : "";
   const canGuess = myTurn && !cap && G.step === "guess";
   const bid = G.words.join("|"), fresh = UI.codBoard !== bid; if (fresh) { UI.codBoard = bid; UI.codSeen = {}; }
   const grid = `<div class="ogrid ${cap ? "iscap" : ""}">${G.words.map((w, i) => {
-    const k = G.key[i], o = G.open[i], cls = k == null ? "" : ["r", "b", "n", "x"][k], wk = G.wk[i] || "t", typ = WK[wk] || WK.t, cid = G.wc[i];
+    const k = G.key[i], o = G.open[i], cls = k == null ? "" : ["r", "b", "n", "x", "g"][k], wk = G.wk[i] || "t", typ = WK[wk] || WK.t, cid = G.wc[i];
     const who = S.players.filter(p => G.marks && G.marks[i + "|" + p.pid]), mineM = !!(G.marks && G.marks[i + "|" + MYPID]);
     const flip = o && !UI.codSeen[i] && !fresh; if (o) UI.codSeen[i] = 1;
-    const face = o ? `<div class="oc-face">${k === 3 ? `<span class="ocf-ic">🥅</span><b>GOL CONTRA</b>` : k === 2 ? `<span class="ocf-ic">🧍</span><b>TORCEDOR</b>` : `<span class="ocf-js">${jersey(TEAM[k].c, "#fff", "", k ? "2" : "1")}</span><b>TIME ${TEAM[k].n.toUpperCase()}</b>`}<small>${esc(w)}${G.by[i] ? " · " + esc(pl(G.by[i]).name) : ""}</small></div>` : "";
-    const keyTag = cap && !o && k != null ? `<span class="oc-key">${["Vermelho", "Azul", "Torcedor", "Gol contra"][k]}</span>` : "";
+    const face = o ? `<div class="oc-face">${k === 3 ? `<span class="ocf-ic">🥅</span><b>GOL CONTRA</b>` : k === 2 ? `<span class="ocf-ic">🧍</span><b>TORCEDOR</b>` : `<span class="ocf-js">${jersey(TEAM[keyTeamC(k)].c, "#fff", "", String(keyTeamC(k) + 1))}</span><b>TIME ${TEAM[keyTeamC(k)].n.toUpperCase()}</b>`}<small>${esc(w)}${G.by[i] ? " · " + esc(pl(G.by[i]).name) : ""}</small></div>` : "";
+    const keyTag = cap && !o && k != null ? `<span class="oc-key">${["Vermelho", "Azul", "Torcedor", "Gol contra", "Verde"][k]}</span>` : "";
     return `<div class="oc t-${wk} ${fresh ? "intro" : ""} ${flip ? "flip" : ""} ${o ? "open " + cls : cap ? "key " + cls : ""} ${mineM ? "marked" : ""} ${who.length ? "hasmk" : ""} ${!o && canGuess ? "can" : ""}" ${!o && canGuess ? `data-a="mark" data-i="${i}"` : ""} style="animation-delay:${fresh ? i * 25 : 0}ms">
       <div class="oc-top"><span>${typ[0]}</span>${typ[1]}</div>
       ${(() => { const u = wordFoto(wk, G.wp && G.wp[i]), base = cid ? crestImg(cid, "oc-cr") : `<span class="oc-ic">${typ[0]}</span>`; return u ? `<div class="oc-med has-ph" data-ph><img class="oc-ph ${wk === "k" ? "kph" : ""}" src="${u}" alt="" loading="lazy" referrerpolicy="no-referrer" ${PHFAIL}><span class="oc-base">${base}</span></div>` : `<div class="oc-med">${base}</div>`; })()}
@@ -231,6 +239,23 @@ function codView() {
   const ctl = canGuess ? `<div class="row ohelp"><span class="small">👆 Toque numa carta para marcar e mostrar pro seu time. Para chutar de verdade, use <b>Virar carta</b>.</span><span class="spacer"></span>${G.guesses > 0 ? `<button class="btn" data-a="pass">Passar a vez</button>` : ""}</div>` : !myTurn ? `<div class="small muted">É a vez do outro time. ${cap ? "Você vê a cor de todas as cartas." : ""}</div>` : cap && G.step === "guess" ? `<div class="small muted">Seu time está chutando. Olheiro não pode falar nem gesticular! 🤐</div>` : "";
   const hist = G.hist.length ? `<div class="row chist">${G.hist.slice(-8).map(c => `<span class="pill" style="border-color:${TEAM[c.team].c}">${esc(c.w)} ${c.n}</span>`).join("")}</div>` : "";
   return head + form + grid + ctl + hist;
+}
+
+/* ---------- QUEM SOU EU? ---------- */
+function quemView() {
+  const G = S.g, m = me(), gp = pl(G.guesser), amG = G.guesser === MYPID, rev = G.step === "reveal", A = G.ans;
+  const card = A ? `<div class="qcard rev" style="--ca:${A.ca || "#333"};--cb:${A.cb || "#fff"}">${fotoURL(A) ? `<img class="qph" src="${fotoURL(A)}" alt="" referrerpolicy="no-referrer" ${PHFAIL}>` : jersey(A.ca || "#333", A.cb || "#fff", A.n, "", A.club)}<b>${esc(A.n)}</b><small>${esc(A.club)} · ${esc(A.nat)}</small>${!rev ? `<span class="qsec">só ${esc(gp ? gp.name : "ele")} não vê</span>` : ""}</div>`
+    : `<div class="qcard hid"><span class="qmark">?</span><small>Quem sou eu?</small></div>`;
+  const log = `<ol class="qlog">${G.qs.map((q, k) => { const tot = q.s + q.n; const yes = q.s > q.n, no = q.n > q.s; return `<li><span class="num">${k + 1}</span><b>${esc(q.txt)}</b><em class="${yes ? "sim" : no ? "nao" : "talvez"}">${yes ? "SIM" : no ? "NÃO" : tot ? "DIVIDIU" : "SEM RESPOSTA"}</em><small>${q.s} sim · ${q.n} não${q.x ? ` · ${q.x} não sei` : ""}</small></li>`; }).join("") || `<li class="off">Nenhuma pergunta ainda.</li>`}</ol>${G.guesses.length ? `<div class="qwrong">${G.guesses.map(x => `<span class="pill ${x.ok ? "ok" : "bad"}">${x.ok ? "✓" : "✕"} ${esc(x.txt)}</span>`).join("")}</div>` : ""}`;
+  let ctl = "";
+  if (rev) ctl = `<div class="flash ${G.hit ? "ok" : ""}">${G.hit ? `🎉 ${esc(gp.name)} descobriu com ${G.hit.n} ${G.hit.n === 1 ? "pergunta" : "perguntas"}: <b>+${G.hit.v}</b> (e +1 pra quem respondeu)` : `😬 Não foi dessa vez. Era <b>${esc(A ? A.n : "")}</b>.`}</div>`;
+  else if (amG) ctl = G.q ? `<div class="qpend"><span class="kick">Sua pergunta</span><b>“${esc(G.q.txt)}”</b><span class="small muted">Esperando a galera responder… ${Object.keys(G.q.v).length} de ${S.players.length - 1}</span></div>`
+    : `<div class="qform">${G.qs.length < 12 ? `<input type="text" id="qa" maxlength="90" placeholder="Pergunte algo de sim ou não. Ex.: joga na Europa?" autocomplete="off"><button class="btn" data-a="qask">Perguntar</button>` : `<span class="small muted">Acabaram as 12 perguntas. Agora é chutar.</span>`}</div>
+      <div class="qform"><input type="text" id="qg" maxlength="40" placeholder="Já sabe? Digite o nome" autocomplete="off"><button class="btn gold" data-a="qguess">Chutar</button><span class="small muted">${3 - G.wrong} ${3 - G.wrong === 1 ? "chute" : "chutes"}</span><button class="btn sm ghost" data-a="qskip">Desistir</button></div>`;
+  else ctl = G.q ? `<div class="qpend"><span class="kick">${esc(gp.name)} perguntou</span><b>“${esc(G.q.txt)}”</b>${m ? `<div class="row qvote">${[["s", "👍 Sim"], ["n", "👎 Não"], ["x", "🤷 Não sei"]].map(([v, l]) => `<button class="btn ${G.q.v[MYPID] === v ? "gold" : ""}" data-a="qans" data-k="${v}">${l}</button>`).join("")}</div>` : ""}</div>`
+    : `<div class="small muted">Esperando ${esc(gp ? gp.name : "")} fazer uma pergunta ou chutar.</div>`;
+  return `<section class="qboard"><div class="qhead"><span class="kick">Rodada ${G.round} de ${G.nR}</span><h2>${rev ? "Era ele!" : amG ? "Quem sou eu?" : `Vez de ${esc(gp ? gp.name : "")}`}</h2>${dlEl(G.q && !rev ? G.q.dl : G.dl)}</div>
+    <div class="qgrid">${card}<div class="col">${amG && !rev ? `<p class="small qhelp">Você é o único que não vê o craque. Pergunte e os outros respondem sim ou não. Quanto menos perguntas, mais pontos.</p>` : ""}${log}</div></div></section>${ctl}`;
 }
 
 /* ---------- STOP DA BOLA ---------- */
@@ -257,10 +282,10 @@ function finalView() {
   const w = S.win, isTeam = w.team != null;
   const title = isTeam ? `Time ${TEAM[w.team].n}` : w.pid ? `${AV(pl(w.pid))} ${esc(pl(w.pid).name)}` : "Fim de jogo";
   const pod = !isTeam && w.rank.length ? `<div class="pod7">${[1, 0, 2].filter(i => w.rank[i]).map(i => { const r = w.rank[i], p = pl(r.pid); return `<div class="pd p${i}" style="--c:${p.color}"><span class="pdav">${AV(p)}</span><b>${esc(p.name)}</b><span class="num">${r.pts} ${w.mode === "trunfo" ? "cartas" : "pts"}</span><div class="blk num">${i + 1}º</div></div>`; }).join("")}</div>` : "";
-  return `<section class="champ2" style="--c:${isTeam ? TEAM[w.team].c : w.pid ? pl(w.pid).color : "#f7c948"}"><div class="trophy2">${ic("trophy")}</div><span class="kick">${MODES[w.mode].ic} ${MODES[w.mode].n}</span><h1>${title}</h1><p>${esc(w.reason)}</p></section>
+  return `<section class="champ2" style="--c:${isTeam ? TEAM[w.team].c : w.pid ? pl(w.pid).color : "#f7c948"}"><div class="champtf">${trofeu3d(trofeuDe())}</div><span class="kick">${MODES[w.mode].ic} ${MODES[w.mode].n}</span><h1>${title}</h1><p>${esc(w.reason)}</p></section>${!isTeam && S.g ? timelineHTML(S.g.tl, { title: w.mode === "trunfo" ? "Cartas na mão de cada um" : "Pontos rodada a rodada" }) : ""}
   ${pod}
   ${isTeam && S.g && S.g.words ? `<div class="card col"><h3>O tabuleiro</h3><div class="ogrid iscap">${S.g.words.map((w, i) => { const k = S.g.key[i], typ = WK[S.g.wk[i]] || WK.t; return `<div class="oc t-${S.g.wk[i] || "t"} key ${["r", "b", "n", "x"][k]} ${S.g.open[i] ? "" : "dim"}"><div class="oc-top"><span>${typ[0]}</span>${typ[1]}</div><div class="oc-med">${S.g.wc[i] ? crestImg(S.g.wc[i], "oc-cr") : `<span class="oc-ic">${typ[0]}</span>`}</div><div class="oc-name"><span>${esc(w)}</span></div><span class="oc-key">${["Vermelho", "Azul", "Torcedor", "Gol contra"][k]}</span></div>`; }).join("")}</div></div>` : ""}
-  ${isTeam ? `<div class="grid2">${[0, 1].map(tm => `<div class="card col" style="border-color:${TEAM[tm].c}"><h3>Time ${TEAM[tm].n} ${tm === w.team ? "🏆" : ""}</h3><div class="people">${S.players.filter(p => p.team === tm).map(p => `<div>${tag(p.pid, p.cap ? " 🔎" : "")}</div>`).join("")}</div></div>`).join("")}</div>`
+  ${isTeam ? `<div class="grid2 ${nTeams() === 3 ? "g3" : ""}">${teamIdx().map(tm => `<div class="card col" style="border-color:${TEAM[tm].c}"><h3>Time ${TEAM[tm].n} ${tm === w.team ? "🏆" : ""}</h3><div class="people">${S.players.filter(p => p.team === tm).map(p => `<div>${tag(p.pid, p.cap ? " 🔎" : "")}</div>`).join("")}</div></div>`).join("")}</div>`
     : `<div class="card col"><h3>Classificação</h3><table class="tbl rank"><tr><th>#</th><th>Jogador</th><th>${w.mode === "trunfo" ? "Cartas" : "Pontos"}</th></tr>${w.rank.map((r, k) => `<tr class="${r.pid === MYPID ? "hum" : ""}"><td class="num">${k + 1}</td><td>${tag(r.pid)}</td><td class="num">${r.pts}</td></tr>`).join("")}</table></div>`}
   ${isHost() ? `<button class="btn gold big" data-a="again">Voltar para a sala (escolher outro jogo)</button>` : `<span class="muted small">O anfitrião pode voltar para a sala e escolher outro jogo.</span>`}`;
 }
@@ -269,7 +294,8 @@ function finalView() {
 function rulesModal() {
   return `<div class="modal" data-a="rulesclose"><div class="mbox rules" data-stop="1"><button class="btn sm ghost mx" data-a="rulesclose">${ic("x")}</button><span class="kick">Regras</span><h2>Concentração</h2>
     <h4>🃏 Super Trunfo</h4><p>O baralho é dividido entre todos. Quem está na vez escolhe o atributo da própria carta (Overall, Partidas oficiais, Gols, Assistências, Títulos, Valor de mercado e Altura; no baralho da Kings: Ataque, Defesa, Gols, Assistências e Pênalti). O maior valor leva as cartas de todo mundo. Empate manda as cartas para o monte, que vai para o próximo vencedor. O <b>SUPER TRUNFO</b> ganha de todas, menos das cartas com <b>A</b> no código. Vence quem ficar com todas as cartas (ou com mais cartas no fim das rodadas).</p>
-    <h4>🔎 Olheiro</h4><p>Dois times, cada um com um olheiro. No tabuleiro há 25 nomes do modo escolhido. Só os olheiros sabem de que time é cada carta. Na sua vez, o olheiro dá uma dica de uma palavra e um número. O time conversa tocando nas cartas: um toque só marca a carta (aparece o seu ícone para todos do time). Para chutar de verdade, aperte <b>Virar carta</b>. Errou para o outro time ou num torcedor, passa a vez. Achou o <b>GOL CONTRA</b>, perde na hora. Vence quem achar todas as suas cartas primeiro.</p>
+    <h4>🔎 Olheiro</h4><p>Dois ou três times, cada um com um olheiro. Com três times, quem virar o gol contra está fora e os outros seguem. No tabuleiro há 25 nomes do modo escolhido. Só os olheiros sabem de que time é cada carta. Na sua vez, o olheiro dá uma dica de uma palavra e um número. O time conversa tocando nas cartas: um toque só marca a carta (aparece o seu ícone para todos do time). Para chutar de verdade, aperte <b>Virar carta</b>. Errou para o outro time ou num torcedor, passa a vez. Achou o <b>GOL CONTRA</b>, perde na hora. Vence quem achar todas as suas cartas primeiro.</p>
+    <h4>🕵️ Quem sou eu?</h4><p>Cada rodada um jogador é o adivinhador: todo mundo vê o nome do craque, menos ele. Ele faz perguntas de sim ou não (até 12) e os outros respondem com os botões. Quando souber, chuta o nome (vale só o sobrenome, 3 chutes). Quanto menos perguntas, mais pontos, e quem respondeu ganha +1 se ele acertar. Todo mundo adivinha a mesma quantidade de vezes.</p>
     <h4>✋ Stop da Bola</h4><p>Sai uma letra e todo mundo preenche os temas. Quem completar tudo aperta <b>STOP</b>: os outros têm 5 segundos para terminar. O jogo confere sozinho cada resposta. Pontos por tema: <b>15</b> se só você acertou, <b>10</b> se a sua resposta é só sua mas outros também acertaram, <b>5</b> se alguém escreveu a mesma coisa. As respostas ficam em segredo: no fim da rodada aparece só o total.</p></div></div>`;
 }
 function effects(prev) {
