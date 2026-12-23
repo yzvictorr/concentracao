@@ -527,7 +527,7 @@ function buzz(p) { try { if (!UI.mute && navigator.vibrate) navigator.vibrate(p)
   Object.keys(W).forEach(k => { const f = SFX[k]; if (typeof f === "function") SFX[k] = function () { buzz(W[k]); return f.apply(this, arguments); }; });
 })();
 const VIN = { seen: null };
-function vinheta() {
+function vinCamp() {
   if (typeof S === "undefined" || !S || S.phase !== "final" || !S.win) return;
   const w = S.win, key = (S.code || "") + ":" + (w.t || w.reason || "");
   if (VIN.seen === key) return; VIN.seen = key;
@@ -545,7 +545,7 @@ function vinheta() {
   const close = () => { el.classList.add("out"); setTimeout(() => el.remove(), 500); };
   el.onclick = close; setTimeout(close, 4200);
 }
-setInterval(vinheta, 400);
+setInterval(vinCamp, 400);
 
 /* tarja de TV: "sua vez", "começou" */
 function tarja(txt, sub) {
@@ -715,7 +715,7 @@ function trofeu3d(o) {
 // coloca o troféu na vinheta de campeão (os jogos que têm a vinheta)
 (function () {
   try {
-    if (typeof vinheta !== "function") return;
+    if (typeof vinCamp !== "function") return;
     const mo = new MutationObserver(() => { const k = document.querySelector(".vinheta .vin-kit:not(.tfok)"); if (!k) return; k.classList.add("tfok"); let o = {}; try { o = typeof trofeuDe === "function" ? trofeuDe() || {} : { html: k.innerHTML }; } catch (e) { o = { html: k.innerHTML }; } if (!o.img && !o.html) o.html = k.innerHTML; k.innerHTML = trofeu3d(o); });
     mo.observe(document.body, { childList: true });
   } catch (e) { }
