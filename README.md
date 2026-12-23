@@ -37,3 +37,6 @@ A resenha antes do jogo: cinco jogos de futebol num site só, para jogar online 
 - Quando o tempo acaba (5, 8 ou 10 minutos), todo mundo vota. Empate salva o espião.
 - Pontos: espião que escapa ganha 2 (4 se acertar o lugar). Se o espião for pego, cada agente ganha 1 e quem acusou ganha mais 1.
 - Cada um vira espião uma vez antes de alguém repetir.
+- **Dois espiões** (opcional, 7 jogadores ou mais): eles não se conhecem. Se um for pego, o outro ganha 2 pontos por ter escapado.
+- **Locais da galera** (opcional): o anfitrião cria lugares próprios (o bar de sempre, a pelada de quinta) e joga com eles misturados aos do jogo, ou só com eles (pelo menos 6).
+- A carta secreta é uma credencial de estádio; o espião recebe a credencial preta.

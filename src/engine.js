@@ -3,7 +3,7 @@
 
 const COLORS = ["#f7c948", "#3fa9f5", "#ff4d61", "#19c37d", "#a98bff", "#ff8a3d", "#2fe0c0", "#ff9ecb", "#c6f432", "#8b9dff", "#ffb86b", "#7ee787"];
 const MAX_PLAYERS = 12;
-const DEF = { mode: "trunfo", deck: "mundo", size: 32, tPick: 20, maxRounds: 40, codMode: "tudo", tClue: 120, tGuess: 120, rounds: 6, tWrite: 90, codTeams: 2, qRounds: 8, qVoltas: 1, qDeck: "mundo", eRounds: 5, eMin: 8, cats: ["jog", "bra", "clb", "cle", "sel", "est", "tec", "ter"] };
+const DEF = { mode: "trunfo", deck: "mundo", size: 32, tPick: 20, maxRounds: 40, codMode: "tudo", tClue: 120, tGuess: 120, rounds: 6, tWrite: 90, codTeams: 2, qRounds: 8, qVoltas: 1, qDeck: "mundo", eRounds: 5, eMin: 8, eSpies: 1, eLocs: "padrao", eCustom: [], cats: ["jog", "bra", "clb", "cle", "sel", "est", "tec", "ter"] };
 const ATTRS = [["ovr", "Overall"], ["pot", "Potencial"], ["val", "Valor de mercado"], ["tit", "Títulos"], ["intl", "Títulos internacionais"], ["age", "Experiência"]];
 const ATTRS_S = [["ovr", "Overall"], ["pj", "Partidas oficiais"], ["g", "Gols"], ["a", "Assistências"], ["tit", "Títulos"], ["val", "Valor de mercado"], ["h", "Altura"]];
 const ATTRS_K = [["ovr", "Overall"], ["at", "Ataque"], ["df", "Defesa"], ["dec", "Decisivo"], ["pm", "Partidas"], ["g", "Gols"], ["h", "Altura"]];
@@ -195,25 +195,37 @@ function quemTick(S, t) {
 
 /* ================= ESPIÃO NO ESTÁDIO ================= */
 const E_Q_MS = 75000, E_ACC_MS = 30000, E_FV_MS = 45000, E_REV_MS = 10000;
+const E_GROLES = ["Dono do pedaço", "Frequentador fiel", "Novato", "Fofoqueiro", "Quem chegou atrasado", "Organizador", "Quem só foi pela comida", "Visitante de primeira vez"];
+const E_GC = ["#e9c46a", "#3fa9f5", "#ff6fb5", "#19c37d", "#a98bff", "#ff8a3d", "#2fe0c0", "#ff4d61"];
+function espLocs(S) {
+  const cu = (S.settings.eCustom || []).map((n, i) => ({ n, ic: "estrela", c: E_GC[i % E_GC.length], r: E_GROLES, g: 1 }));
+  const m = S.settings.eLocs; if (m === "galera" && cu.length >= 6) return cu; if (m === "mistura" && cu.length) return LOCAIS.concat(cu); return LOCAIS.slice();
+}
 function espStart(S, t) {
-  const nR = Math.min(12, S.settings.eRounds || 5);
-  S.g = { kind: "espiao", round: 0, nR, deck: shuffle(LOCAIS.map((_, i) => i)), used: 0, spies: [] };
+  const nR = Math.min(12, S.settings.eRounds || 5), locs = espLocs(S);
+  S.g = { kind: "espiao", round: 0, nR, locs, deck: shuffle(locs.map((_, i) => i)), used: 0, spies: [] };
   S.players.forEach(p => p.pts = 0); espRound(S, t);
 }
+function espN(S) { return S.settings.eSpies === 2 && S.players.length >= 7 ? 2 : 1; }
 function espRound(S, t) {
   tlSnap(S, S.g, p => p.pts || 0);
   const G = S.g; G.round++; G.loc = G.deck[G.used++ % G.deck.length];
-  const ids = S.players.map(p => p.pid), fresh = ids.filter(id => !G.spies.includes(id)); // todo mundo é espião uma vez antes de repetir
-  G.spy = (fresh.length ? fresh : ids)[rnd((fresh.length ? fresh : ids).length)]; G.spies.push(G.spy);
-  const roles = shuffle(LOCAIS[G.loc].r.slice()); G.roles = {}; ids.filter(id => id !== G.spy).forEach((id, k) => G.roles[id] = roles[k % roles.length]);
-  G.asker = ids[rnd(ids.length)]; G.qa = []; G.q = null; G.acc = null; G.accUsed = {}; G.fv = null; G.res = null; G.lastFrom = null;
+  const ids = S.players.map(p => p.pid), k = espN(S); let pool = shuffle(ids.filter(id => !G.spies.includes(id))); // todo mundo é espião uma vez antes de repetir
+  if (pool.length < k) pool = pool.concat(shuffle(ids.filter(id => !pool.includes(id))));
+  G.spyIds = pool.slice(0, k); G.spy = G.spyIds[0]; G.spies.push(...G.spyIds);
+  const roles = shuffle(G.locs[G.loc].r.slice()); G.roles = {}; ids.filter(id => !G.spyIds.includes(id)).forEach((id, k2) => G.roles[id] = roles[k2 % roles.length]);
+  G.asker = ids[rnd(ids.length)]; G.qa = []; G.q = null; G.acc = null; G.accUsed = {}; G.fv = null; G.res = null; G.lastFrom = null; G.guessed = {};
   G.step = "talk"; G.t0 = t; G.dl = t + (S.settings.eMin || 8) * 60000;
 }
 function espReveal(S, t, o) {
-  const G = S.g, spy = P(S, G.spy); G.step = "reveal"; G.dl = t + E_REV_MS; G.q = null; G.acc = null; G.fv = null;
-  G.res = o;
-  if (o.spyWin) { if (spy) spy.pts += o.guess ? 4 : 2; addLog(S, `O espião ${spy ? spy.name : "?"} venceu: ${o.why}`, t); }
-  else { S.players.forEach(p => { if (p.pid !== G.spy) p.pts += 1; }); if (o.by && P(S, o.by)) P(S, o.by).pts += 1; addLog(S, `Os agentes pegaram o espião ${spy ? spy.name : "?"}`, t); }
+  const G = S.g; G.step = "reveal"; G.dl = t + E_REV_MS; G.q = null; G.acc = null; G.fv = null;
+  G.res = o; const nm = id => (P(S, id) || { name: "?" }).name, spies = G.spyIds.filter(id => P(S, id));
+  if (o.spyWin) { spies.forEach(id => { P(S, id).pts += id === o.guesser ? 4 : 2; }); addLog(S, `${spies.length > 1 ? "Os espiões" : "O espião"} ${spies.map(nm).join(" e ")} ${spies.length > 1 ? "venceram" : "venceu"}: ${o.why}`, t); }
+  else {
+    S.players.forEach(p => { if (!G.spyIds.includes(p.pid)) p.pts += 1; }); if (o.by && P(S, o.by)) P(S, o.by).pts += 1;
+    const esc2 = spies.filter(id => id !== o.accused && id !== o.guesser); esc2.forEach(id => { P(S, id).pts += 2; }); o.escaped = esc2;
+    addLog(S, `Os agentes pegaram ${o.accused || o.guesser ? "o espião " + nm(o.accused || o.guesser) : "o espião"}${esc2.length ? ` (${esc2.map(nm).join(", ")} escapou)` : ""}`, t);
+  }
 }
 function espAct(S, a, pid, t) {
   const G = S.g, p = P(S, pid); if (!p) return false;
@@ -228,9 +240,9 @@ function espAct(S, a, pid, t) {
       G.accUsed[pid] = 1; G.acc = { by: pid, who, v: { [pid]: 1 }, dl: t + E_ACC_MS }; G.dl += E_ACC_MS; addLog(S, `${p.name} acusou ${P(S, who).name}`, t); return true;
     }
     if (a.t === "evote" && G.acc && pid !== G.acc.who && G.acc.v[pid] == null) { G.acc.v[pid] = a.v ? 1 : 0; espAccCheck(S, t); return true; }
-    if (a.t === "eguess" && pid === G.spy && !G.acc) {
-      const i = +a.i; if (!(i >= 0 && i < LOCAIS.length)) return false; const ok = i === G.loc;
-      espReveal(S, t, ok ? { spyWin: true, guess: i, why: `acertou o lugar: ${LOCAIS[i].n}` } : { spyWin: false, guess: i, why: `o espião chutou ${LOCAIS[i].n} e errou` }); return true;
+    if (a.t === "eguess" && G.spyIds.includes(pid) && !G.acc) {
+      const i = +a.i; if (!(i >= 0 && i < G.locs.length)) return false; const ok = i === G.loc;
+      espReveal(S, t, ok ? { spyWin: true, guess: i, guesser: pid, why: `${p.name} acertou o lugar: ${G.locs[i].n}` } : { spyWin: false, guess: i, guesser: pid, why: `${p.name} chutou ${G.locs[i].n} e errou` }); return true;
     }
     return false;
   }
@@ -242,7 +254,7 @@ function espAccCheck(S, t, timeout) {
   const voters = S.players.filter(x => x.pid !== A.who && (isOn(S, x.pid) || A.v[x.pid] != null));
   if (Object.values(A.v).some(v => v === 0) || (timeout && voters.some(x => A.v[x.pid] == null))) { addLog(S, `A acusação contra ${P(S, A.who) ? P(S, A.who).name : "?"} não passou`, t); G.acc = null; return true; }
   if (voters.every(x => A.v[x.pid] === 1)) {
-    const hit = A.who === G.spy;
+    const hit = G.spyIds.includes(A.who);
     espReveal(S, t, hit ? { spyWin: false, by: A.by, accused: A.who, why: "acusação certeira" } : { spyWin: true, accused: A.who, why: `acusaram ${P(S, A.who).name}, que era inocente` });
     return true;
   }
@@ -254,7 +266,7 @@ function espFvCheck(S, t, timeout) {
   const cnt = {}; Object.values(G.fv).forEach(w => cnt[w] = (cnt[w] || 0) + 1);
   const top = Object.entries(cnt).sort((a, b) => b[1] - a[1]); const tie = top.length > 1 && top[0][1] === top[1][1];
   if (!top.length || tie) espReveal(S, t, { spyWin: true, why: "a votação empatou e o espião escapou" });
-  else if (top[0][0] === G.spy) espReveal(S, t, { spyWin: false, accused: top[0][0], why: "a votação final pegou o espião" });
+  else if (G.spyIds.includes(top[0][0])) espReveal(S, t, { spyWin: false, accused: top[0][0], why: "a votação final pegou o espião" });
   else espReveal(S, t, { spyWin: true, accused: top[0][0], why: `votaram em ${P(S, top[0][0]).name}, que era inocente` });
   return true;
 }
@@ -264,7 +276,7 @@ function espTick(S, t) {
     if (G.acc && t >= G.acc.dl) return espAccCheck(S, t, true);
     if (G.q && t >= G.q.dl) { G.qa.push({ from: G.q.from, to: G.q.to, q: G.q.txt, a: "(não respondeu)" }); G.lastFrom = G.q.from; G.asker = G.q.to; G.q = null; return true; }
     if (!G.q && !P(S, G.asker)) { G.asker = S.players[rnd(S.players.length)].pid; return true; }
-    if (!G.spy || !P(S, G.spy)) { espReveal(S, t, { spyWin: false, why: "o espião saiu da sala" }); return true; }
+    if (!G.spyIds.some(id => P(S, id))) { espReveal(S, t, { spyWin: false, why: "o espião saiu da sala" }); return true; }
     if (t >= G.dl && !G.acc) { G.step = "vote"; G.fv = {}; G.q = null; G.dl = t + E_FV_MS; return true; }
     return false;
   }
@@ -349,7 +361,7 @@ function applyAction(S, a, pid, t) {
   const p = P(S, pid);
   if (a.t === "join") { if (S.phase !== "lobby") return false; return addPlayer(S, pid, a.name); }
   if (a.t === "chat") { const txt = cleanTxt(a.txt, 200); if (!txt) return false; S.chat.push({ n: p ? p.name : "Visitante", c: p ? p.color : "#8d9bb4", txt, t }); if (S.chat.length > 60) S.chat.splice(0, S.chat.length - 60); return true; }
-  if (a.t === "avatar") { if (!p) return false; p.av = cleanTxt(a.av, 4); return true; }
+  if (a.t === "avatar") { if (!p) return false; p.av = cleanTxt(a.av, 7); return true; }
   if (!p) return false;
   const host = pid === S.hostPid, st = S.settings;
   if (S.phase === "lobby") {
@@ -359,9 +371,15 @@ function applyAction(S, a, pid, t) {
     if (a.t === "team") { if (!(+a.v >= 0 && +a.v < (st.codTeams || 2))) return false; p.team = +a.v; p.cap = false; return true; }
     if (a.t === "teamsort") { if (pid !== S.hostPid) return false; const nT = st.codTeams || 2, L = shuffle(S.players.slice()); L.forEach((x, k) => { x.team = k % nT; x.cap = k < nT; }); return true; }
     if (a.t === "cap") { S.players.forEach(x => { if (x.team === p.team) x.cap = false; }); p.cap = true; return true; }
+    if (a.t === "eloc") {
+      if (!host) return false; const L = st.eCustom = st.eCustom || [];
+      if (a.op === "add") { const n = cleanTxt(a.n, 40); if (n.length < 3 || L.length >= 24 || L.some(x => x.toLowerCase() === n.toLowerCase())) return false; L.push(n); return true; }
+      if (a.op === "del") { const i = +a.i; if (!(i >= 0 && i < L.length)) return false; L.splice(i, 1); return true; }
+      return false;
+    }
     if (a.t === "set") {
       if (!host) return false; const v = a.v;
-      const opts = { mode: ["trunfo", "codinome", "stop", "quem", "espiao"], eRounds: [3, 5, 8], eMin: [5, 8, 10], deck: DECKS, codMode: COD_MODES, size: [24, 32, 40], tPick: [0, 15, 20, 30], maxRounds: [0, 25, 40, 60], tClue: [0, 60, 120, 180], tGuess: [0, 60, 120, 180], rounds: [3, 5, 6, 8, 10], codTeams: [2, 3], qRounds: [5, 8, 12], qVoltas: [1, 2, 3], qDeck: ["mundo", "brasileirao", "brasil"], tWrite: [60, 90, 120, 180] };
+      const opts = { mode: ["trunfo", "codinome", "stop", "quem", "espiao"], eRounds: [3, 5, 8], eMin: [5, 8, 10], eSpies: [1, 2], eLocs: ["padrao", "mistura", "galera"], deck: DECKS, codMode: COD_MODES, size: [24, 32, 40], tPick: [0, 15, 20, 30], maxRounds: [0, 25, 40, 60], tClue: [0, 60, 120, 180], tGuess: [0, 60, 120, 180], rounds: [3, 5, 6, 8, 10], codTeams: [2, 3], qRounds: [5, 8, 12], qVoltas: [1, 2, 3], qDeck: ["mundo", "brasileirao", "brasil"], tWrite: [60, 90, 120, 180] };
       if (a.k === "catsAll") { st.cats = v === "1" ? STOP_CATS.map(c => c.id) : ["jog", "bra", "clb", "cle", "sel", "est", "tec", "ter"]; return true; }
       if (a.k === "cat") { const L = st.cats; const i = L.indexOf(v); if (i >= 0) { if (L.length <= 3) return false; L.splice(i, 1); } else { if (L.length >= 25 || !STOP_CATS.some(c => c.id === v)) return false; L.push(v); } return true; }
       if (!opts[a.k]) return false; const val = typeof opts[a.k][0] === "number" ? +v : String(v); if (!opts[a.k].includes(val)) return false;
@@ -458,7 +476,7 @@ function view(S, pid) {
     delete V.g.hands; if (G.step !== "reveal") V.g.cards = {}; else { const keep = {}; G.res.played.forEach(x => keep[x.code] = G.cards[x.code]); V.g.cards = keep; }
   }
   if (G.kind === "codinome") { const me = P(S, pid); if (!(me && me.cap) && S.phase !== "final") V.g.key = G.key.map((k, i) => G.open[i] ? k : null); }
-  if (G.kind === "espiao") { delete V.g.deck; delete V.g.spies; const open = G.step === "reveal" || S.phase === "final"; V.g.amSpy = pid === G.spy; V.g.role = G.roles[pid] || null; if (!open) { if (pid === G.spy) V.g.loc = null; if (pid !== G.spy) V.g.spy = null; } delete V.g.roles; if (open) V.g.roles = G.roles; if (G.fv && !open) V.g.fv = Object.fromEntries(Object.keys(G.fv).map(k => [k, k === pid ? G.fv[k] : 1])); }
+  if (G.kind === "espiao") { delete V.g.deck; delete V.g.spies; const open = G.step === "reveal" || S.phase === "final", amS = G.spyIds.includes(pid); V.g.amSpy = amS; V.g.nSpies = G.spyIds.length; V.g.role = G.roles[pid] || null; if (!open) { if (amS) V.g.loc = null; V.g.spy = amS ? pid : null; V.g.spyIds = amS ? [pid] : []; delete V.g.guessed; } delete V.g.roles; if (open) V.g.roles = G.roles; if (G.fv && !open) V.g.fv = Object.fromEntries(Object.keys(G.fv).map(k => [k, k === pid ? G.fv[k] : 1])); }
   if (G.kind === "quem") { delete V.g.deck; if (pid === G.guesser && G.step !== "reveal" && S.phase !== "final") delete V.g.ans; }
   if (G.kind === "stop") { V.g.filled = {}; Object.keys(G.ans).forEach(k => { V.g.filled[k] = G.cats.filter(c => norm(G.ans[k][c])).length; if (k !== pid) V.g.ans[k] = {}; }); }
   return V;
