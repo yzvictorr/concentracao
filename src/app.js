@@ -946,3 +946,41 @@ const TUTO_CFG = {"key": "tuto1_conc", "name": "Concentração", "anchor": "[dat
   window.addEventListener("load", () => { mark(); setTimeout(() => { if (!LS.get(C.key) && home() && !/[?&]embed/.test(location.search)) open(); }, 900); });
 })();
 /* ==== TUTO END ==== */
+
+/* ==== TV START ==== */
+function TV_WATCH() {
+  if (!S || !S.players) return null;
+  const G = S.g;
+  if (S.phase === "final" && S.win) {
+    const W = S.win, p = W.pid && S.players.find(x => x.pid === W.pid), R = (W.rank || []).map(r => S.players.find(x => x.pid === r.pid)).filter(Boolean);
+    return { key: "fin" + (S.code || "") + (W.t || ""), kick: "Fim de jogo", title: p ? p.name : (W.reason || "Fim!"), color: p ? p.color : "#f7c948", sub: p ? W.reason : "", items: R.filter(x => !p || x.pid !== p.pid).slice(0, 3).map((x, k) => ({ n: x.name, s: `${x.pts || 0} pts`, c: x.color })), confetti: 140 };
+  }
+  if (S.phase === "game" && G && G.kind === "espiao" && G.step === "reveal" && G.res) {
+    const ids = G.spyIds || (G.spy ? [G.spy] : []), sp = ids.map(id => S.players.find(x => x.pid === id)).filter(Boolean);
+    return { key: "esp" + (S.code || "") + G.round + ":" + (G.t0 || ""), kick: `Rodada ${G.round} · ${sp.length > 1 ? "os espiões eram" : "o espião era"}...`, title: G.res.spyWin ? (sp.length > 1 ? "Os espiões venceram" : "O espião venceu") : "Pegaram o espião!", tone: G.res.spyWin ? "bad" : "", items: sp.map(p => ({ n: p.name, s: "espião", c: p.color })), confetti: G.res.spyWin ? 0 : 90 };
+  }
+  return null;
+}
+/* ==== REVELAÇÃO ESTILO TV: tela escura, suspense 3-2-1 e o resultado entrando grande ==== */
+(function () {
+  let el = null, shown = {}, busy = false, tmo = [];
+  try { shown = JSON.parse(sessionStorage.getItem("tv_seen") || "{}"); } catch (e) { }
+  const e2 = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const clear = () => { tmo.forEach(clearTimeout); tmo = []; };
+  function close() { clear(); if (el) { el.classList.add("out"); const x = el; setTimeout(() => x.remove(), 350); el = null; } busy = false; }
+  function show(D) {
+    busy = true; clear(); if (el) el.remove();
+    el = document.createElement("div"); el.className = "tvr " + (D.tone || ""); el.style.setProperty("--tc", D.color || "#f7c948");
+    const items = (D.items || []).map((it, k) => `<div class="tvi" style="--ic:${it.c || "#fff"};--d:${k}"><span class="tvi-in"><i></i><b>${e2(it.n)}</b>${it.s ? `<small>${e2(it.s)}</small>` : ""}</span></div>`).join("");
+    el.innerHTML = `<div class="tv-spot"></div><div class="tv-bars"><i></i><i></i></div><div class="tv-box"><span class="tv-kick">${e2(D.kick || "")}</span><div class="tv-count"><span>3</span></div><h2 class="tv-title">${e2(D.title)}</h2>${D.sub ? `<p class="tv-sub">${e2(D.sub)}</p>` : ""}${items ? `<div class="tv-items">${items}</div>` : ""}<button class="tv-x" type="button">toque para fechar</button></div>`;
+    document.body.appendChild(el);
+    el.addEventListener("click", close);
+    const cnt = el.querySelector(".tv-count span"), noCount = D.count === false;
+    const go = () => { el && el.classList.add("show"); try { if (typeof SFX !== "undefined") { if (D.tone === "bad" && SFX.bad) SFX.bad(); else if (SFX.win) SFX.win(); } } catch (e) { } if (typeof confetti === "function" && D.confetti) try { confetti(D.confetti); } catch (e) { } };
+    if (noCount) go(); else { [3, 2, 1].forEach((n, k) => tmo.push(setTimeout(() => { if (!el) return; cnt.textContent = n; cnt.parentNode.classList.remove("pop"); void cnt.offsetWidth; cnt.parentNode.classList.add("pop"); try { if (typeof SFX !== "undefined" && SFX.tick) SFX.tick(); } catch (e) { } }, k * 650))); tmo.push(setTimeout(go, 1950)); }
+    tmo.push(setTimeout(close, (noCount ? 0 : 1950) + 3800 + (D.items || []).length * 650));
+  }
+  window.tvShow = show;
+  setInterval(() => { if (busy || typeof TV_WATCH !== "function") return; let D = null; try { D = TV_WATCH(); } catch (e) { D = null; } if (!D || !D.key || shown[D.key]) return; shown[D.key] = 1; try { sessionStorage.setItem("tv_seen", JSON.stringify(shown)); } catch (e) { } show(D); }, 500);
+})();
+/* ==== TV END ==== */

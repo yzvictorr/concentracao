@@ -760,7 +760,7 @@ details.missions>summary::after{content:"▾";margin-left:auto;color:var(--muted
 @media (prefers-reduced-motion:reduce){.tf-rot{animation-duration:30s}.suspense{display:none}}
 /* cartas que viram de verdade + brilho holográfico nas raras */
 .gcard,.rv .tc4,.cwrap>.tc4{animation:flip3d .8s cubic-bezier(.2,.75,.25,1) both!important;transform-origin:50% 50%;will-change:transform}
-@keyframes flip3d{0%{transform:perspective(1000px) rotateY(180deg) translateY(30px) scale(.82);filter:brightness(.2) saturate(.2);box-shadow:0 4px 8px rgba(0,0,0,.3)}49%{filter:brightness(.2) saturate(.2)}50%{filter:none}75%{transform:perspective(1000px) rotateY(-12deg) translateY(-6px) scale(1.04)}100%{transform:perspective(1000px) rotateY(0) scale(1);box-shadow:0 28px 60px rgba(0,0,0,.55)}}
+@keyframes flip3d{0%{transform:perspective(1000px) rotateY(180deg) translateY(30px) scale(.82);filter:brightness(0) saturate(0);box-shadow:0 4px 8px rgba(0,0,0,.3)}49%{filter:brightness(0) saturate(0)}50%{filter:none}75%{transform:perspective(1000px) rotateY(-12deg) translateY(-6px) scale(1.04)}100%{transform:perspective(1000px) rotateY(0) scale(1);box-shadow:0 28px 60px rgba(0,0,0,.55)}}
 .tc4 .holo{position:absolute;inset:0;z-index:5;pointer-events:none;border-radius:inherit;mix-blend-mode:color-dodge;opacity:.5;background:linear-gradient(115deg,transparent 20%,rgba(255,0,170,.55) 35%,rgba(0,229,255,.55) 45%,rgba(255,240,0,.55) 55%,transparent 70%);background-size:250% 250%;animation:holo 3.2s ease-in-out infinite}
 .tc4 .holo:after{content:"";position:absolute;inset:0;border-radius:inherit;background:repeating-linear-gradient(45deg,rgba(255,255,255,.08) 0 2px,transparent 2px 6px);mix-blend-mode:overlay}
 @keyframes holo{0%{background-position:100% 100%}50%{background-position:0 0}100%{background-position:100% 100%}}
@@ -863,3 +863,40 @@ details.missions>summary::after{content:"▾";margin-left:auto;color:var(--muted
 .tuto-b.ghost{background:rgba(255,255,255,.07);color:#dfe4ee}
 .tuto-b.main{background:var(--ta);color:#0b0d12;box-shadow:0 8px 22px color-mix(in srgb,var(--ta) 35%,transparent)}
 /* ==== TUTO END ==== */
+
+/* ==== TV START ==== */
+/* ==== revelação estilo TV ==== */
+.tvr{position:fixed;inset:0;z-index:9998;display:grid;place-items:center;background:radial-gradient(60% 50% at 50% 45%,rgba(20,24,36,.9),rgba(2,3,7,.98));color:#fff;cursor:pointer;animation:tvin .35s ease-out;font-family:inherit;padding:16px}
+.tvr.out{animation:tvout .35s ease-in forwards}
+@keyframes tvin{from{opacity:0}to{opacity:1}}@keyframes tvout{to{opacity:0}}
+.tv-spot{position:absolute;inset:0;background:conic-gradient(from 200deg at 50% -10%,transparent 0 40deg,color-mix(in srgb,var(--tc) 22%,transparent) 50deg,transparent 60deg 300deg,color-mix(in srgb,var(--tc) 18%,transparent) 310deg,transparent 320deg);animation:tvspot 6s linear infinite;pointer-events:none;opacity:.7}
+@keyframes tvspot{50%{transform:scaleX(1.25)}}
+.tv-bars i{position:absolute;left:0;right:0;height:9vh;background:#000}.tv-bars i:first-child{top:0}.tv-bars i:last-child{bottom:0}
+.tv-box{position:relative;text-align:center;max-width:min(760px,94vw);display:grid;justify-items:center;gap:10px}
+.tv-kick{font:900 13px var(--body,Arial);letter-spacing:.32em;text-transform:uppercase;color:var(--tc);padding:6px 14px;border:1.5px solid color-mix(in srgb,var(--tc) 60%,transparent);border-radius:99px;background:rgba(0,0,0,.35)}
+.tv-count{font:900 clamp(90px,24vw,190px)/1 var(--display,Impact,sans-serif);color:#fff;text-shadow:0 0 40px color-mix(in srgb,var(--tc) 70%,transparent);height:1em;display:grid;place-items:center}
+.tv-count.pop span{animation:tvpop .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes tvpop{from{transform:scale(2.2);opacity:0}to{transform:scale(1);opacity:1}}
+.tv-title,.tv-sub,.tv-items,.tv-x{display:none}
+.tvr.show .tv-count{display:none}
+.tvr.show .tv-title{display:block;margin:0;font:900 clamp(34px,8vw,76px)/1.02 var(--display,Impact,sans-serif);text-transform:uppercase;letter-spacing:.01em;color:#fff;text-shadow:0 0 30px color-mix(in srgb,var(--tc) 65%,transparent),0 6px 0 rgba(0,0,0,.5);animation:tvzoom .7s cubic-bezier(.2,1.4,.4,1)}
+.tvr.bad.show .tv-title{text-shadow:0 0 30px rgba(255,74,61,.7),0 6px 0 rgba(0,0,0,.5)}
+@keyframes tvzoom{from{transform:scale(.4) rotate(-4deg);opacity:0;filter:blur(8px)}to{transform:none;opacity:1;filter:none}}
+.tvr.show .tv-sub{display:block;margin:0;font-size:clamp(15px,3.6vw,20px);color:#d5dbea;max-width:52ch;animation:tvup .6s .25s both}
+@keyframes tvup{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
+.tvr.show .tv-items{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:8px;perspective:800px}
+.tvi{animation:tvflip .6s calc(.6s + var(--d) * .65s) both}
+@keyframes tvflip{from{transform:rotateY(90deg);opacity:0}to{transform:none;opacity:1}}
+.tvi-in{display:inline-flex;align-items:center;gap:9px;padding:10px 16px;border-radius:14px;background:rgba(255,255,255,.08);border:2px solid var(--ic);box-shadow:0 0 24px color-mix(in srgb,var(--ic) 35%,transparent)}
+.tvi-in i{width:14px;height:14px;border-radius:4px;background:var(--ic)}.tvi-in b{font-size:20px}.tvi-in small{color:#b9c2d6;font-size:13px}
+.tvr.show .tv-x{display:block;margin-top:14px;background:none;border:0;color:#8b95ab;font:inherit;font-size:13px;letter-spacing:.06em;cursor:pointer}
+/* ==== TV END ==== */
+/* TVL-CONTRASTE START · placa de gol e replay legíveis com qualquer cor de time (escura ou clara) */
+.tvl-tag{color:#fff!important;text-shadow:0 1px 0 rgba(0,0,0,.55),0 0 8px rgba(0,0,0,.35)}
+.tvl-min{color:#fff!important;box-shadow:inset 3px 0 0 var(--c)}
+.tvr-sub{color:#fff!important;text-shadow:0 1px 2px rgba(0,0,0,.6);border-top:3px solid var(--c)}
+/* painel da camisa é sempre escuro: número e rótulo claros também no modo claro */
+html.light .kg-num .kg-in{background:rgba(0,0,0,.4)!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border-color:rgba(255,255,255,.25)!important}
+html.light div.kg-num:not(#z):not(#y),html.light div.kg-num>span:not(#z):not(#y),html.light div.kg-num b:not(#z):not(#y){color:#e9e4ee!important;opacity:.85}
+html.light .kg-num button{color:#fff!important;background:rgba(255,255,255,.1)!important;border-color:rgba(255,255,255,.2)!important}
+/* TVL-CONTRASTE END */
