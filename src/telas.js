@@ -199,7 +199,7 @@ function lobbyView() {
     <div class="card col"><div class="row"><h3>Qual jogo?</h3>${h ? "" : `<span class="muted small">(o anfitrião escolhe)</span>`}</div>
       <div class="modepick3">${Object.entries(MODES).map(([k, x]) => `<button class="mp3 p-${k} ${m === k ? "on" : ""}" data-a="set" data-k="mode" data-v="${k}" ${dis ? "disabled" : ""}><div class="mp-art">${posterArt(k)}</div><b>${x.ic} ${x.n}</b><small>${x.d}</small></button>`).join("")}</div></div>
     <div class="card col">${opts}</div></div>
-  <div class="col"><div class="card col"><div class="row"><h3>Jogadores</h3><span class="pill">${S.players.length}/12</span></div>
+  <div class="col"><div class="card col"><div class="row"><h3>Jogadores</h3><span class="pill">${S.players.length}/16</span></div>
     <div class="people">${S.players.map(p => `<div class="${online(p.pid) ? "" : "off"}">${tag(p.pid, p.pid === S.hostPid ? " 👑" : "")}${p.pid === MYPID ? `<span class="pill you">você</span>` : ""}<span class="spacer"></span>${h && p.pid !== MYPID ? `<button class="btn sm ghost" data-a="kick" data-k="${p.pid}">✕</button>` : ""}</div>`).join("")}</div>
     ${me() ? `<div class="row"><input type="text" id="rn" maxlength="16" value="${esc(me().name)}" style="flex:1" autocomplete="off"><button class="btn sm" data-a="rename">Trocar nome</button></div>` : ""}
     ${h ? `<button class="btn gold big" data-a="start" ${can ? "" : "disabled"}>${can ? "Começar " + MODES[m].n : m === "codinome" ? "Cada time precisa de 2 pessoas" : (m === "espiao" ? "Precisa de pelo menos 3 jogadores" : "Precisa de pelo menos 2 jogadores")}</button>` : `<div class="flash small">Esperando o anfitrião começar.</div>`}</div>

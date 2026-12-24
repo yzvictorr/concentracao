@@ -356,7 +356,7 @@ function onSrv(m) {
   if (m.t === "S") {
     const prev = S; S = m.S; if (S.now) NET.off = S.now - Date.now();
     NET.queue = NET.queue.filter(it => it.s > (S.seq || 0));
-    if (S.phase === "lobby" && !me() && !NET.joined && S.players.length < 12) { NET.joined = true; act({ t: "join", name: UI.name }); }
+    if (S.phase === "lobby" && !me() && !NET.joined && S.players.length < 16) { NET.joined = true; act({ t: "join", name: UI.name }); }
     if (me() && store("ar_av") && (me().av || "") !== store("ar_av")) act({ t: "avatar", av: store("ar_av") });
     if (prev && prev.phase !== S.phase) window.scrollTo(0, 0);
     if (S.g && S.g.kind === "stop" && (!prev || !prev.g || prev.g.round !== S.g.round)) UI.draft = {};
@@ -910,7 +910,7 @@ function shTrophy(c, x, y, s) {
 /* ==== /SHOW ==== */
 
 /* ==== TUTO START ==== */
-const TUTO_CFG = {"key": "tuto1_conc", "name": "Concentração", "anchor": "[data-a=\"rules\"]", "small": ".icb", "steps": [{"i": "🌙", "t": "Cinco jogos num site só", "d": "Super Trunfo, Olheiro e outros jogos de resenha. De 2 a 12 pessoas, cada uma no <b>próprio celular</b>."}, {"i": "🔗", "t": "Crie a sala e mande o link", "d": "O anfitrião cria a sala e manda o link no grupo. Todo mundo entra e coloca o nome."}, {"i": "🃏", "t": "O anfitrião escolhe o jogo", "d": "Lá dentro, o anfitrião escolhe qual jogo vão jogar. Cada jogo tem as regras no botão <b>Regras</b>."}, {"i": "🔁", "t": "Acabou? Escolha outro", "d": "Quando uma partida acaba, todo mundo volta para a mesma sala e pode partir para o próximo jogo."}]};
+const TUTO_CFG = {"key": "tuto1_conc", "name": "Concentração", "anchor": "[data-a=\"rules\"]", "small": ".icb", "steps": [{"i": "🌙", "t": "Cinco jogos num site só", "d": "Super Trunfo, Olheiro e outros jogos de resenha. De 2 a 16 pessoas, cada uma no <b>próprio celular</b>."}, {"i": "🔗", "t": "Crie a sala e mande o link", "d": "O anfitrião cria a sala e manda o link no grupo. Todo mundo entra e coloca o nome."}, {"i": "🃏", "t": "O anfitrião escolhe o jogo", "d": "Lá dentro, o anfitrião escolhe qual jogo vão jogar. Cada jogo tem as regras no botão <b>Regras</b>."}, {"i": "🔁", "t": "Acabou? Escolha outro", "d": "Quando uma partida acaba, todo mundo volta para a mesma sala e pode partir para o próximo jogo."}]};
 /* ==== TUTORIAL RÁPIDO (aparece na primeira visita; botão "Tutorial" para ver de novo) ==== */
 (function () {
   const C = TUTO_CFG; let i = 0, el = null;

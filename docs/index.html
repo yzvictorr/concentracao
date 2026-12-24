@@ -849,6 +849,7 @@ details.missions>summary::after{content:"▾";margin-left:auto;color:var(--muted
 /* número da camisa digitável */
 .kg-num .kg-in{width:2.6em;height:1.9em;text-align:center;font:inherit;font-weight:900;font-size:1.15em;color:#fff;-webkit-text-fill-color:#fff;background:rgba(0,0,0,.4);border:1.5px solid rgba(255,255,255,.22);border-radius:9px;padding:0;outline:none;-moz-appearance:textfield}
 .kg-num .kg-in:focus{border-color:var(--acc,var(--gold,#f5c542));box-shadow:0 0 0 3px color-mix(in srgb,var(--acc,var(--gold,#f5c542)) 30%,transparent)}
+
 /* ==== TUTO START ==== */
 /* ==== tutorial rápido ==== */
 .tuto-bg{position:fixed;inset:0;z-index:9999;display:none;place-items:center;padding:16px;background:rgba(4,6,12,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
@@ -1991,7 +1992,7 @@ function lobbyView() {
     <div class="card col"><div class="row"><h3>Qual jogo?</h3>${h ? "" : `<span class="muted small">(o anfitrião escolhe)</span>`}</div>
       <div class="modepick3">${Object.entries(MODES).map(([k, x]) => `<button class="mp3 p-${k} ${m === k ? "on" : ""}" data-a="set" data-k="mode" data-v="${k}" ${dis ? "disabled" : ""}><div class="mp-art">${posterArt(k)}</div><b>${x.ic} ${x.n}</b><small>${x.d}</small></button>`).join("")}</div></div>
     <div class="card col">${opts}</div></div>
-  <div class="col"><div class="card col"><div class="row"><h3>Jogadores</h3><span class="pill">${S.players.length}/12</span></div>
+  <div class="col"><div class="card col"><div class="row"><h3>Jogadores</h3><span class="pill">${S.players.length}/16</span></div>
     <div class="people">${S.players.map(p => `<div class="${online(p.pid) ? "" : "off"}">${tag(p.pid, p.pid === S.hostPid ? " 👑" : "")}${p.pid === MYPID ? `<span class="pill you">você</span>` : ""}<span class="spacer"></span>${h && p.pid !== MYPID ? `<button class="btn sm ghost" data-a="kick" data-k="${p.pid}">✕</button>` : ""}</div>`).join("")}</div>
     ${me() ? `<div class="row"><input type="text" id="rn" maxlength="16" value="${esc(me().name)}" style="flex:1" autocomplete="off"><button class="btn sm" data-a="rename">Trocar nome</button></div>` : ""}
     ${h ? `<button class="btn gold big" data-a="start" ${can ? "" : "disabled"}>${can ? "Começar " + MODES[m].n : m === "codinome" ? "Cada time precisa de 2 pessoas" : (m === "espiao" ? "Precisa de pelo menos 3 jogadores" : "Precisa de pelo menos 2 jogadores")}</button>` : `<div class="flash small">Esperando o anfitrião começar.</div>`}</div>
@@ -2501,7 +2502,7 @@ function onSrv(m) {
   if (m.t === "S") {
     const prev = S; S = m.S; if (S.now) NET.off = S.now - Date.now();
     NET.queue = NET.queue.filter(it => it.s > (S.seq || 0));
-    if (S.phase === "lobby" && !me() && !NET.joined && S.players.length < 12) { NET.joined = true; act({ t: "join", name: UI.name }); }
+    if (S.phase === "lobby" && !me() && !NET.joined && S.players.length < 16) { NET.joined = true; act({ t: "join", name: UI.name }); }
     if (me() && store("ar_av") && (me().av || "") !== store("ar_av")) act({ t: "avatar", av: store("ar_av") });
     if (prev && prev.phase !== S.phase) window.scrollTo(0, 0);
     if (S.g && S.g.kind === "stop" && (!prev || !prev.g || prev.g.round !== S.g.round)) UI.draft = {};
@@ -3055,7 +3056,7 @@ function shTrophy(c, x, y, s) {
 /* ==== /SHOW ==== */
 
 /* ==== TUTO START ==== */
-const TUTO_CFG = {"key": "tuto1_conc", "name": "Concentração", "anchor": "[data-a=\"rules\"]", "small": ".icb", "steps": [{"i": "🌙", "t": "Cinco jogos num site só", "d": "Super Trunfo, Olheiro e outros jogos de resenha. De 2 a 12 pessoas, cada uma no <b>próprio celular</b>."}, {"i": "🔗", "t": "Crie a sala e mande o link", "d": "O anfitrião cria a sala e manda o link no grupo. Todo mundo entra e coloca o nome."}, {"i": "🃏", "t": "O anfitrião escolhe o jogo", "d": "Lá dentro, o anfitrião escolhe qual jogo vão jogar. Cada jogo tem as regras no botão <b>Regras</b>."}, {"i": "🔁", "t": "Acabou? Escolha outro", "d": "Quando uma partida acaba, todo mundo volta para a mesma sala e pode partir para o próximo jogo."}]};
+const TUTO_CFG = {"key": "tuto1_conc", "name": "Concentração", "anchor": "[data-a=\"rules\"]", "small": ".icb", "steps": [{"i": "🌙", "t": "Cinco jogos num site só", "d": "Super Trunfo, Olheiro e outros jogos de resenha. De 2 a 16 pessoas, cada uma no <b>próprio celular</b>."}, {"i": "🔗", "t": "Crie a sala e mande o link", "d": "O anfitrião cria a sala e manda o link no grupo. Todo mundo entra e coloca o nome."}, {"i": "🃏", "t": "O anfitrião escolhe o jogo", "d": "Lá dentro, o anfitrião escolhe qual jogo vão jogar. Cada jogo tem as regras no botão <b>Regras</b>."}, {"i": "🔁", "t": "Acabou? Escolha outro", "d": "Quando uma partida acaba, todo mundo volta para a mesma sala e pode partir para o próximo jogo."}]};
 /* ==== TUTORIAL RÁPIDO (aparece na primeira visita; botão "Tutorial" para ver de novo) ==== */
 (function () {
   const C = TUTO_CFG; let i = 0, el = null;

@@ -21,8 +21,8 @@ if (false) module.exports = { STOP_DIC };
 /* ===== Concentração: regras dos 3 jogos (Super Trunfo, Olheiro e Stop da Bola) =====
    Roda no servidor da sala. Precisa de cartas.js e dicionario.js carregados antes. */
 
-const COLORS = ["#f7c948", "#3fa9f5", "#ff4d61", "#19c37d", "#a98bff", "#ff8a3d", "#2fe0c0", "#ff9ecb", "#c6f432", "#8b9dff", "#ffb86b", "#7ee787"];
-const MAX_PLAYERS = 12;
+const COLORS = ["#f7c948", "#3fa9f5", "#ff4d61", "#19c37d", "#a98bff", "#ff8a3d", "#2fe0c0", "#ff9ecb", "#c6f432", "#8b9dff", "#ffb86b", "#7ee787", "#ffffff", "#e056fd", "#00bbf9", "#b5651d"];
+const MAX_PLAYERS = 16;
 const DEF = { mode: "trunfo", deck: "mundo", size: 32, tPick: 20, maxRounds: 40, codMode: "tudo", tClue: 120, tGuess: 120, rounds: 6, tWrite: 90, codTeams: 2, qRounds: 8, qVoltas: 1, qDeck: "mundo", eRounds: 5, eMin: 8, eSpies: 1, eLocs: "padrao", eCustom: [], cats: ["jog", "bra", "clb", "cle", "sel", "est", "tec", "ter"] };
 const ATTRS = [["ovr", "Overall"], ["pot", "Potencial"], ["val", "Valor de mercado"], ["tit", "Títulos"], ["intl", "Títulos internacionais"], ["age", "Experiência"]];
 const ATTRS_S = [["ovr", "Overall"], ["pj", "Partidas oficiais"], ["g", "Gols"], ["a", "Assistências"], ["tit", "Títulos"], ["val", "Valor de mercado"], ["h", "Altura"]];

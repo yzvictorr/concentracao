@@ -1,6 +1,6 @@
 # Concentração 🌙🃏
 
-A resenha antes do jogo: cinco jogos de futebol num site só, para jogar online com os amigos, cada um no próprio celular. De 2 a 12 pessoas por sala. O anfitrião cria a sala, manda o link e escolhe o jogo lá dentro. Quando uma partida acaba, todo mundo volta para a mesma sala e pode escolher outro jogo.
+A resenha antes do jogo: cinco jogos de futebol num site só, para jogar online com os amigos, cada um no próprio celular. De 2 a 16 pessoas por sala. O anfitrião cria a sala, manda o link e escolhe o jogo lá dentro. Quando uma partida acaba, todo mundo volta para a mesma sala e pode escolher outro jogo.
 
 🌐 **Jogar:** https://concentracao-jogo.vercel.app
 
