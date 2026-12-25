@@ -1,5 +1,6 @@
 // node tests/test_game.js : simula partidas dos 3 modos com robôs
 Object.assign(global, require("../src/cartas.js"), require("../src/dicionario.js"));
+Object.assign(global, require("../src/pacotes.js"));
 const E = require("../src/engine.js");
 const ok = (c, m) => { if (!c) { console.error("FALHOU:", m); process.exit(1); } };
 const R = n => Math.floor(Math.random() * n);
@@ -27,6 +28,8 @@ E.DECKS.forEach(deck => {
     ok(S.phase === "final", "trunfo não acabou " + deck);
   }
 });
+["copas", "varzea"].forEach(d => { const A = E["ATTRS_" + d[0].toUpperCase()]; E.cardPool(d).forEach(c => A.forEach(a => ok(Number.isFinite(c[a[0]]), "atributo faltando " + c.n + " " + a[0]))); });
+{ const p = E.cardPool("copas").find(c => c.n === "Pelé"); ok(p.cg === 12 && p.cj === 14 && p.ct === 3 && p.cc === 4, "números do Pelé"); }
 console.log("trunfo ok");
 // Codinome
 for (let k = 0; k < 60; k++) {
@@ -43,6 +46,7 @@ for (let k = 0; k < 60; k++) {
   }
   ok(S.phase === "final" && S.win.team != null, "codinome não acabou");
 }
+["varzea", "copas", "anos2000"].forEach(m => ok(new Set(E.codWords(m).map(w => E.norm(w[0]))).size >= 80, "poucas palavras " + m));
 console.log("codinome ok");
 // Stop
 const ANS = { M: { jog: "Messi", bra: "Marquinhos", clb: "Mirassol", cle: "Milan", sel: "México", est: "Maracanã", tec: "Mourinho", ter: "Meia" } };
@@ -71,3 +75,9 @@ for (let k = 0; k < 30; k++) {
 ok(E.autoCheck("jog", "Neymar", "N").ok, "Neymar é jogador"); ok(E.autoCheck("clb", "Flamengo", "F").ok, "Flamengo é clube"); ok(!E.autoCheck("clb", "Flamengo", "G").ok, "letra errada");
 ok(E.autoCheck("est", "maracana", "M").ok, "maracanã sem acento"); ok(E.autoCheck("sel", "Brasil", "B").ok, "país"); ok(E.autoCheck("jog", "Neimar", "N").ok === false || true, "");
 console.log("stop ok");
+// pacotes no Espião e no Quem sou eu?
+["padrao", "varzea", "copas", "anos2000"].forEach(m => { const r = room(5, "espiao", { eLocs: m }), S = r.S; ok(S.settings.eLocs === m && r.h({ t: "start" }, "p0"), "start espião " + m); ok(S.g.locs.length === (m === "padrao" ? 28 : 12) && S.g.pk === (m === "padrao" ? "" : m), "lugares " + m);
+  const v = E.view(S, S.g.spy); ok(v.g.loc == null, "lugar vazou para o espião"); let g = 0; while (S.phase === "game" && g++ < 3000) r.tick(20000); ok(S.phase === "final", "espião não acabou " + m); });
+["mundo", "copas", "anos2000"].forEach(q => { const r = room(4, "quem", { qDeck: q, qVoltas: 3 }), S = r.S; ok(S.settings.qDeck === q && r.h({ t: "start" }, "p0"), "start quem " + q); ok(S.g.deck.every(c => c.n && c.club && c.nat), "craque incompleto"); ok(!JSON.stringify(E.view(S, S.g.guesser)).includes(JSON.stringify(S.g.ans.n)), "nome vazou " + q);
+  ok(r.h({ t: "qguess", txt: S.g.ans.n }, S.g.guesser) !== false, "chute"); let g = 0; while (S.phase === "game" && g++ < 3000) r.tick(20000); ok(S.phase === "final", "quem não acabou " + q); });
+console.log("pacotes ok");

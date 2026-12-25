@@ -966,3 +966,46 @@ body .tvr .tv-bars i{background:rgba(0,0,0,.45)!important;border-color:#e2c27a!i
 .hm .kits{max-height:172px;overflow-y:auto;scrollbar-width:thin;padding:2px}
 .hm .play,.hm .play *{animation-timeline:auto}
 @media (max-width:900px){.hmdeal{scroll-padding:0 22px}.hmdc{scroll-snap-align:start}}
+
+/* ==== pacotes: Várzea, Copas do Mundo e Anos 2000 (só o visual muda) ==== */
+.oc.t-v{--tc:#8a4b20}.oc.t-w{--tc:#9a7414}.oc.t-n{--tc:#4b3fa0}
+.pkb .oc-ic{color:#7a5205}.pkb-varzea .oc-ic{color:#7c2d12}.pkb-anos2000 .oc-ic{color:#1b4fc4}
+.pkb{padding:12px;border-radius:18px;position:relative}
+/* várzea: terrão batido, linha de cal, plaquinha de madeira pintada à mão */
+.pkb-varzea{background:radial-gradient(circle at 18% 24%,rgba(70,34,12,.5) 0 3%,transparent 9%),radial-gradient(circle at 78% 70%,rgba(70,34,12,.45) 0 4%,transparent 11%),radial-gradient(circle at 55% 40%,rgba(255,214,160,.16) 0 5%,transparent 14%),linear-gradient(160deg,#b06a35,#8c4c22 55%,#a35d2c);box-shadow:inset 0 0 0 5px #b06a35,inset 0 0 0 8px rgba(255,250,236,.8)}
+.pkb-varzea .oc{border-radius:7px;background:repeating-linear-gradient(2deg,rgba(90,48,16,.14) 0 2px,transparent 2px 13px),linear-gradient(#ecd3a5,#dcb980);box-shadow:0 0 0 2px #6b3d18,0 5px 0 #59310f,0 10px 16px rgba(40,18,4,.45)}
+.pkb-varzea .oc:nth-child(3n+1){rotate:-.8deg}.pkb-varzea .oc:nth-child(3n+2){rotate:.6deg}
+.pkb-varzea .oc-top{background:none;color:#7c2d12;border-bottom:2px dashed rgba(124,45,18,.5);letter-spacing:0;text-transform:none;font-size:11.5px}
+.pkb-varzea .oc-med::before{border-radius:46% 54% 50% 50%;background:rgba(255,250,236,.72);box-shadow:0 0 0 3px rgba(255,250,236,.9)}
+.pkb-varzea .oc-name span{background:#fffaec;color:#3b1c08;border-radius:3px;box-shadow:0 0 0 1.5px rgba(124,45,18,.55)}
+/* Copas: verde-escuro de gala, moldura dourada, faixa de bandeirinhas */
+.pkb-copas{background:linear-gradient(90deg,#c8102e 0 20%,#ffd447 20% 40%,#1d6fb8 40% 60%,#fff 60% 80%,#17914a 80%) top/220px 7px repeat-x,radial-gradient(circle at 50% 0,#17603f,#0b2f22 70%);box-shadow:inset 0 0 0 2px #d9b24a}
+.pkb-copas .oc{background:linear-gradient(180deg,#fffdf4,#f6e9bf);box-shadow:0 0 0 2px #d9b24a,0 0 0 4px #7a5a10,0 8px 16px rgba(0,0,0,.45);border-radius:12px}
+.pkb-copas .oc-top{background:linear-gradient(90deg,#8a6410,#d9b24a 50%,#8a6410);color:#231800}
+.pkb-copas .oc-med::before{background:radial-gradient(circle,#fff,#ffe9a8);box-shadow:0 0 0 3px #d9b24a}
+/* anos 2000: janela de computador antigo com barra azul e botãozinho */
+.pkb-anos2000{background:linear-gradient(180deg,#2c7f8a,#1f5f73);box-shadow:inset 0 0 0 2px rgba(255,255,255,.25)}
+.pkb-anos2000 .oc{border-radius:7px 7px 3px 3px;background:#ece9d8;box-shadow:0 0 0 2px #1b4fc4,3px 5px 0 rgba(0,0,0,.32)}
+.pkb-anos2000 .oc::before{background:repeating-linear-gradient(0deg,rgba(0,0,0,.035) 0 1px,transparent 1px 3px)}
+.pkb-anos2000 .oc-top{justify-content:flex-start;background:linear-gradient(180deg,#3f8cf3,#1b4fc4 60%,#2a66dc);letter-spacing:0;text-transform:none;font:700 11.5px Tahoma,Verdana,var(--body)}
+.pkb-anos2000 .oc-top::after{content:"";margin-left:auto;width:13px;height:13px;flex:none;border-radius:3px;border:1px solid #fff;background:linear-gradient(45deg,transparent 44%,#fff 44% 56%,transparent 56%),linear-gradient(-45deg,transparent 44%,#fff 44% 56%,transparent 56%),#d9432a}
+.pkb-anos2000 .oc-med::before{border-radius:6px;background:#fff;box-shadow:inset 1px 1px 0 #8d8a7a,inset -1px -1px 0 #fff}
+/* cartas de Super Trunfo */
+.tc4.pk-copas{--t:#e3bd55;background:radial-gradient(circle at 50% 18%,rgba(255,225,130,.32),transparent 42%),linear-gradient(165deg,#14593c,#0a2c20 60%,#071c15)}
+.tc4.pk-copas .tc-name{color:#ffe39a}.pkstars{text-align:center;color:#ffd447;font-size:21px;line-height:1.1;letter-spacing:3px}.pkstars small{font:600 13px/1.2 var(--body);letter-spacing:0;color:#f3e9c9}
+.tc4.pk-varzea{--t:#f0dfb8;background:radial-gradient(circle at 20% 80%,rgba(50,22,6,.5),transparent 30%),radial-gradient(circle at 82% 36%,rgba(255,214,160,.2),transparent 26%),linear-gradient(165deg,#9a5a2b,#6e3a18 60%,#4d2610);border-radius:10px;border-style:dashed}
+.tc4.pk-varzea .tc-name{color:#fff3d4}.vzb{display:grid;place-items:center;width:42px;height:46px;background:linear-gradient(90deg,var(--a) 50%,var(--b) 50%);clip-path:polygon(0 0,100% 0,100% 62%,50% 100%,0 62%);font:900 17px/1 var(--body);color:#fff;text-shadow:0 0 3px #000,0 1px 2px #000}
+.tc4.stp2{box-shadow:0 0 0 3px #ffd42a,0 12px 30px rgba(0,0,0,.5)}
+/* escolha na sala */
+.dk7.dk-varzea{background:linear-gradient(160deg,#9a5a2b,#6e3a18)}.dk7.dk-copas{background:linear-gradient(160deg,#14593c,#0a2c20)}.dk7.dk-anos2000{background:linear-gradient(180deg,#2a66dc,#17409f)}
+html #app .card .dk7:is(.dk-varzea,.dk-copas,.dk-anos2000) :is(b,b span,small):not(#z){color:#fff6dc!important}.dk7:is(.dk-varzea,.dk-copas,.dk-anos2000){border-color:rgba(255,246,220,.35)}.dk7:is(.dk-varzea,.dk-copas,.dk-anos2000).on{border-color:#ffd447;box-shadow:0 0 0 2px #ffd447}
+/* espião e quem sou eu */
+.pkc-varzea .lan{background:repeating-linear-gradient(90deg,#f0dfb8 0 8px,#8a4b20 8px 16px)}.pkc-copas .lan{background:repeating-linear-gradient(90deg,#17914a 0 8px,#ffd447 8px 16px)}.pkc-anos2000 .lan{background:repeating-linear-gradient(90deg,#7b2cff 0 8px,#2fe0c0 8px 16px)}
+.pkc-varzea .pass:not(.spy){border-radius:6px;background-image:repeating-linear-gradient(2deg,rgba(60,28,8,.16) 0 2px,transparent 2px 14px)}
+.pke-copas .eloc5{box-shadow:inset 0 0 0 1.5px #d9b24a}.pke-varzea .eloc5{border-radius:6px}.pke-anos2000 .eloc5{border-radius:4px}
+.qcard.pkq-copas{box-shadow:0 0 0 3px #d9b24a,0 14px 30px -12px rgba(0,0,0,.6)}.qcard.pkq-anos2000{box-shadow:0 0 0 3px #3f8cf3,0 14px 30px -12px rgba(0,0,0,.6)}
+@media (max-width:640px){.pkb{padding:9px 7px}.pkb-anos2000 .oc-top,.pkb-varzea .oc-top{font-size:0}.pkb-anos2000 .oc-top::after{width:10px;height:10px}}
+.oc-name{container-type:inline-size}.oc-name span{--of:clamp(11px,1.35vw,15.5px);font-size:min(var(--of),calc((100cqw - 10px) / (var(--L,6) * .8)))}
+@media (max-width:640px){.oc-name span{--of:10px;font-size:min(var(--of),calc((100cqw - 3px) / (var(--L,6) * .78)))}}
+@media (max-width:480px){.top .mchip{display:none}} /* no celular o botão de sair ficava cortado durante a partida */
+/* ==== /pacotes ==== */

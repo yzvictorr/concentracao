@@ -1,13 +1,13 @@
 """Concentração. Gera o jogo a partir de src/:
   docs/index.html   -> site (Vercel / GitHub Pages)
   server/worker.js  -> servidor das salas (Cloudflare Workers + Durable Objects)
-Uso: python3 build.py   (os dados vêm de tools/gerar_dados.py)
+Uso: python3 build.py   (os dados vêm de tools/gerar_dados.py e tools/gerar_pacotes.py)
 """
 import os
 D = os.path.dirname(os.path.abspath(__file__))
 src = lambda f: open(os.path.join(D, 'src', f), encoding='utf-8').read()
 nomod = lambda s: s.replace('if (typeof module !== "undefined")', 'if (false)')
-dados, dic, eng = nomod(src('cartas.js')), nomod(src('dicionario.js')), nomod(src('engine.js'))
+dados, dic, eng = nomod(src('cartas.js')) + '\n' + nomod(src('pacotes.js')), nomod(src('dicionario.js')), nomod(src('engine.js'))
 LOGO = src('logo.svg').strip()
 BOOT = '<div class="boot"><div>' + LOGO + '<b>CONCEN<i>TRAÇÃO</i></b><div class="bar"><i></i></div><small>Arrumando a mesa da resenha...</small></div></div>'
 for d in ('docs', 'server'):

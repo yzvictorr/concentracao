@@ -7,9 +7,12 @@ const DEF = { mode: "trunfo", deck: "mundo", size: 32, tPick: 20, maxRounds: 40,
 const ATTRS = [["ovr", "Overall"], ["pot", "Potencial"], ["val", "Valor de mercado"], ["tit", "Títulos"], ["intl", "Títulos internacionais"], ["age", "Experiência"]];
 const ATTRS_S = [["ovr", "Overall"], ["pj", "Partidas oficiais"], ["g", "Gols"], ["a", "Assistências"], ["tit", "Títulos"], ["val", "Valor de mercado"], ["h", "Altura"]];
 const ATTRS_K = [["ovr", "Overall"], ["at", "Ataque"], ["df", "Defesa"], ["dec", "Decisivo"], ["pm", "Partidas"], ["g", "Gols"], ["h", "Altura"]];
-const DECKS = ["mundo", "brasileirao", "brasil", "promessas", "premier", "sul", "kings"];
+const ATTRS_C = [["cg", "Gols em Copas"], ["cj", "Jogos em Copas"], ["cm", "Gols por jogo"], ["cc", "Copas disputadas"], ["ct", "Copas vencidas"]];
+const ATTRS_V = [["vc", "Canelada"], ["vb", "Barriga"], ["vr", "Resenha"], ["vf", "Fôlego"], ["va", "Minutos de atraso"], ["vg", "Gols que jura ter feito"]];
+const DECKS = ["mundo", "brasileirao", "brasil", "promessas", "premier", "sul", "kings", "copas", "varzea"];
+const PACKS = ["varzea", "copas", "anos2000"];
 const SUL = ["Brasil", "Argentina", "Uruguai", "Colômbia", "Chile", "Paraguai", "Equador", "Perú", "Bolívia", "Venezuela"];
-const COD_MODES = ["tudo", "br", "mundo", "lendas", "resenha", "kings"];
+const COD_MODES = ["tudo", "br", "mundo", "lendas", "resenha", "kings", "varzea", "copas", "anos2000"];
 const LETTERS = "ABCDEFGHIJLMNOPRSTV";
 const REVEAL_MS = 4200, STOP_GRACE = 5000;
 const BRA_IDS = [199, 210, 221, 330, 537, 585, 609, 614, 679, 776, 978, 1023, 2125, 2462, 3876, 6600, 8793, 10010, 10997, 17776]; // clubes da Série A
@@ -37,9 +40,12 @@ function addPlayer(S, pid, name) {
 }
 
 /* ================= SUPER TRUNFO ================= */
-function attrsOf(deck) { return deck === "kings" ? ATTRS_K : ATTRS; }
+function attrsOf(deck) { return { kings: ATTRS_K, copas: ATTRS_C, varzea: ATTRS_V }[deck] || ATTRS; }
 function cardPool(deck) {
   if (deck === "kings") return KINGS.map(k => { const tc = KINGS_TEAMS[k[1]] || ["#7b2cff", "#111"]; return { n: k[0], club: k[1], cid: 0, pos: k[2], ovr: k[3], at: k[4], df: k[5], g: k[6], a: k[7], pk: k[8], age: k[9], pe: k[10], h: k[11], tags: k[12], nat: k[13], dec: k[14] || k[3], pm: k[15] || 0, kings: 1, ca: tc[0], cb: tc[1] }; });
+  if (deck === "copas") return COPAS_C.map(c => { const k = COPAS_KIT[c[1]] || ["p", "#c9a227", "#ffffff"]; return { n: c[0], nat: c[1], club: (c[6].length > 1 ? "Copas " : "Copa ") + c[6].join(", "), ult: Math.max(...c[6]), cid: 0, pos: "", ovr: c[7], cg: c[2], cj: c[3], cm: Math.round(c[2] / c[3] * 100) / 100, cc: c[4], ct: c[5], pk: "copas", kit: k, ca: k[1], cb: k[2] }; });
+  if (deck === "varzea") return VARZEA_C.map(c => { const k = VARZEA_KIT[c[2]]; return { n: c[0], pos: c[1], club: c[2], cid: 0, nat: "", vc: c[3], vb: c[4], vr: c[5], vf: c[6], va: c[7], vg: c[8], ovr: c[9], pk: "varzea", kit: k, ca: k[1], cb: k[2] }; });
+  if (deck === "anos2000") { const K = {}; CRAQUES.forEach(c => { K[c[1]] = K[c[1]] || c; }); return ANOS_C.map(c => { const k = K[c[1]]; return { n: c[0], club: c[1], cid: k ? k[2] : 0, pos: "", nat: c[2], ovr: 90, pk: "anos2000", ca: k ? k[14] : "#33415c", cb: k ? k[15] : "#ffffff" }; }); }
   const all = CRAQUES.map(c => { const ts = c[12] || ""; let intl = 0; ts.replace(/([a-z])(\d+)/g, (m, k, n) => { if (k !== "l") intl += +n; }); return { n: c[0], pid: c[16], club: c[1], cid: c[2], pos: c[3], age: c[4], nat: c[5], ovr: c[6], pot: c[7], val: c[8], tit: c[9], intl, pe: c[10], nasc: c[11], ts, liga: c[13], ca: c[14], cb: c[15], pj: c[17] || 0, g: c[18] || 0, a: c[19] || 0, cs: c[20] || 0, h: c[21] || 0 }; });
   if (deck === "brasileirao") return all.filter(c => /Brasileir/.test(c.liga) && /Série A/.test(c.liga));
   if (deck === "brasil") return all.filter(c => c.nat === "Brasil");
@@ -58,8 +64,8 @@ function buildDeck(S) {
 }
 function trunfoStart(S, t) {
   const deck = shuffle(buildDeck(S)), live = S.players;
-  const withStats = deck.filter(c => c.pj > 0).length >= deck.length * 0.8;
-  const G = { kind: "trunfo", deck: S.settings.deck, attrs: S.settings.deck === "kings" ? ATTRS_K : withStats ? ATTRS_S : ATTRS, cards: {}, hands: {}, pot: [], round: 0, chooser: live[rnd(live.length)].pid, step: "pick", dl: 0, res: null, hist: [] };
+  const withStats = attrsOf(S.settings.deck) === ATTRS && deck.filter(c => c.pj > 0).length >= deck.length * 0.8;
+  const G = { kind: "trunfo", deck: S.settings.deck, attrs: withStats ? ATTRS_S : attrsOf(S.settings.deck), cards: {}, hands: {}, pot: [], round: 0, chooser: live[rnd(live.length)].pid, step: "pick", dl: 0, res: null, hist: [] };
   deck.forEach(c => G.cards[c.code] = c);
   live.forEach(p => G.hands[p.pid] = []);
   deck.forEach((c, k) => { if (k < Math.floor(deck.length / live.length) * live.length) G.hands[live[k % live.length].pid].push(c.code); else G.pot.push(c.code); });
@@ -144,7 +150,7 @@ function codReveal(S, i, pid, t) {
 // um jogador por rodada tenta adivinhar o craque; só os outros veem o nome. Ele faz perguntas de sim ou não e os outros respondem.
 const Q_ROUND_MS = 240000, Q_VOTE_MS = 30000, Q_REVEAL_MS = 7000, Q_MAXQ = 12, Q_MAXG = 3;
 function quemStart(S, t) {
-  const pool = shuffle(cardPool(S.settings.qDeck || "mundo").filter(c => c.n && c.club).slice(0, 220));
+  const pool = shuffle(cardPool(S.settings.qDeck || "mundo").filter(c => c.n && c.club && (c.pk !== "copas" || c.nat === "Brasil" || c.ult >= 1978 || ["Eusébio", "Just Fontaine", "Gerd Müller", "Franz Beckenbauer"].includes(c.n))).slice(0, S.settings.qDeck === "copas" ? 60 : 220)); // Copas: só nomes que a mesa reconhece
   const nR = S.players.length * (S.settings.qVoltas || 1);
   S.g = { kind: "quem", round: 0, nR, deck: pool.slice(0, nR + 2), used: 0, order: shuffle(S.players.map(p => p.pid)) };
   S.players.forEach(p => p.pts = 0); quemRound(S, t);
@@ -154,7 +160,7 @@ function quemRound(S, t) {
   const G = S.g; G.round++; const c = G.deck[G.used++];
   G.order = G.order.filter(pid => P(S, pid)); if (!G.order.length) G.order = S.players.map(p => p.pid);
   G.guesser = G.order[(G.round - 1) % G.order.length];
-  G.ans = { n: c.n, club: c.club, cid: c.cid, pos: c.pos, nat: c.nat, ovr: c.ovr, pid: c.pid, ca: c.ca, cb: c.cb, age: c.age };
+  G.ans = { n: c.n, club: c.club, cid: c.cid, pos: c.pos, nat: c.nat, ovr: c.ovr, pid: c.pid, ca: c.ca, cb: c.cb, age: c.age, pk: c.pk, kit: c.kit };
   G.step = "ask"; G.t0 = t; G.dl = t + Q_ROUND_MS; G.qs = []; G.q = null; G.wrong = 0; G.guesses = []; G.hit = null;
 }
 function quemMatch(guess, name) {
@@ -199,11 +205,11 @@ const E_GROLES = ["Dono do pedaço", "Frequentador fiel", "Novato", "Fofoqueiro"
 const E_GC = ["#e9c46a", "#3fa9f5", "#ff6fb5", "#19c37d", "#a98bff", "#ff8a3d", "#2fe0c0", "#ff4d61"];
 function espLocs(S) {
   const cu = (S.settings.eCustom || []).map((n, i) => ({ n, ic: "estrela", c: E_GC[i % E_GC.length], r: E_GROLES, g: 1 }));
-  const m = S.settings.eLocs; if (m === "galera" && cu.length >= 6) return cu; if (m === "mistura" && cu.length) return LOCAIS.concat(cu); return LOCAIS.slice();
+  const m = S.settings.eLocs; if (LOCAIS_P[m]) return LOCAIS_P[m]; if (m === "galera" && cu.length >= 6) return cu; if (m === "mistura" && cu.length) return LOCAIS.concat(cu); return LOCAIS.slice();
 }
 function espStart(S, t) {
   const nR = Math.min(12, S.settings.eRounds || 5), locs = espLocs(S);
-  S.g = { kind: "espiao", round: 0, nR, locs, deck: shuffle(locs.map((_, i) => i)), used: 0, spies: [] };
+  S.g = { kind: "espiao", pk: LOCAIS_P[S.settings.eLocs] ? S.settings.eLocs : "", round: 0, nR, locs, deck: shuffle(locs.map((_, i) => i)), used: 0, spies: [] };
   S.players.forEach(p => p.pts = 0); espRound(S, t);
 }
 function espN(S) { return S.settings.eSpies === 2 && S.players.length >= 7 ? 2 : 1; }
@@ -379,7 +385,7 @@ function applyAction(S, a, pid, t) {
     }
     if (a.t === "set") {
       if (!host) return false; const v = a.v;
-      const opts = { mode: ["trunfo", "codinome", "stop", "quem", "espiao"], eRounds: [3, 5, 8], eMin: [5, 8, 10], eSpies: [1, 2], eLocs: ["padrao", "mistura", "galera"], deck: DECKS, codMode: COD_MODES, size: [24, 32, 40], tPick: [0, 15, 20, 30], maxRounds: [0, 25, 40, 60], tClue: [0, 60, 120, 180], tGuess: [0, 60, 120, 180], rounds: [3, 5, 6, 8, 10], codTeams: [2, 3], qRounds: [5, 8, 12], qVoltas: [1, 2, 3], qDeck: ["mundo", "brasileirao", "brasil"], tWrite: [60, 90, 120, 180] };
+      const opts = { mode: ["trunfo", "codinome", "stop", "quem", "espiao"], eRounds: [3, 5, 8], eMin: [5, 8, 10], eSpies: [1, 2], eLocs: ["padrao", ...PACKS, "mistura", "galera"], deck: DECKS, codMode: COD_MODES, size: [24, 32, 40], tPick: [0, 15, 20, 30], maxRounds: [0, 25, 40, 60], tClue: [0, 60, 120, 180], tGuess: [0, 60, 120, 180], rounds: [3, 5, 6, 8, 10], codTeams: [2, 3], qRounds: [5, 8, 12], qVoltas: [1, 2, 3], qDeck: ["mundo", "brasileirao", "brasil", "copas", "anos2000"], tWrite: [60, 90, 120, 180] };
       if (a.k === "catsAll") { st.cats = v === "1" ? STOP_CATS.map(c => c.id) : ["jog", "bra", "clb", "cle", "sel", "est", "tec", "ter"]; return true; }
       if (a.k === "cat") { const L = st.cats; const i = L.indexOf(v); if (i >= 0) { if (L.length <= 3) return false; L.splice(i, 1); } else { if (L.length >= 25 || !STOP_CATS.some(c => c.id === v)) return false; L.push(v); } return true; }
       if (!opts[a.k]) return false; const val = typeof opts[a.k][0] === "number" ? +v : String(v); if (!opts[a.k].includes(val)) return false;
@@ -466,7 +472,7 @@ function gameTick(S, t) {
   return false;
 }
 // para escolher sozinho o melhor atributo quando o tempo acaba: posição relativa do valor
-function rankAttr(c, a) { const ref = { h: [165, 200], pj: [20, 700], ovr: [60, 92], pot: [65, 95], val: [1, 200], tit: [0, 20], intl: [0, 8], age: [17, 38], at: [50, 95], df: [40, 95], g: [0, 80], a: [0, 40], pk: [30, 97], dec: [60, 97], pm: [0, 60] }[a] || [0, 100]; return ((c[a] || 0) - ref[0]) / (ref[1] - ref[0]); }
+function rankAttr(c, a) { const ref = { h: [165, 200], pj: [20, 700], ovr: [60, 92], pot: [65, 95], val: [1, 200], tit: [0, 20], intl: [0, 8], age: [17, 38], at: [50, 95], df: [40, 95], g: [0, 80], a: [0, 40], pk: [30, 97], dec: [60, 97], pm: [0, 60], cg: [3, 16], cj: [3, 26], cm: [0, 1.6], cc: [0, 5], ct: [0, 3], vc: [0, 100], vb: [0, 100], vr: [30, 100], vf: [0, 100], va: [0, 60], vg: [0, 1000] }[a] || [0, 100]; return ((c[a] || 0) - ref[0]) / (ref[1] - ref[0]); }
 function view(S, pid) {
   const V = JSON.parse(JSON.stringify(S)); delete V.seqs; V.seq = (S.seqs || {})[pid] || 0;
   const G = V.g; if (!G) return V;
@@ -481,4 +487,4 @@ function view(S, pid) {
   if (G.kind === "stop") { V.g.filled = {}; Object.keys(G.ans).forEach(k => { V.g.filled[k] = G.cats.filter(c => norm(G.ans[k][c])).length; if (k !== pid) V.g.ans[k] = {}; }); }
   return V;
 }
-if (typeof module !== "undefined") module.exports = { ATTRS_S, DEF, newGame, applyAction, gameTick, view, P, norm, autoCheck, buildDeck, ATTRS, ATTRS_K, DECKS, COD_MODES, cardPool };
+if (typeof module !== "undefined") module.exports = { ATTRS_C, ATTRS_V, codWords, ATTRS_S, DEF, newGame, applyAction, gameTick, view, P, norm, autoCheck, buildDeck, ATTRS, ATTRS_K, DECKS, COD_MODES, cardPool };
