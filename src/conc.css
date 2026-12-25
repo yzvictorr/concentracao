@@ -1008,4 +1008,6 @@ html #app .card .dk7:is(.dk-varzea,.dk-copas,.dk-anos2000) :is(b,b span,small):n
 .oc-name{container-type:inline-size}.oc-name span{--of:clamp(11px,1.35vw,15.5px);font-size:min(var(--of),calc((100cqw - 10px) / (var(--L,6) * .8)))}
 @media (max-width:640px){.oc-name span{--of:10px;font-size:min(var(--of),calc((100cqw - 3px) / (var(--L,6) * .78)))}}
 @media (max-width:480px){.top .mchip{display:none}} /* no celular o botão de sair ficava cortado durante a partida */
+.tc-ph .cara{width:100%;height:100%;display:block}.dk7a i svg.cara{width:100%;height:100%;border-radius:6px}
+@media (max-width:600px){.tc4.compact.pk-varzea .tc-ovr span{font-size:11px;letter-spacing:0}}
 /* ==== /pacotes ==== */

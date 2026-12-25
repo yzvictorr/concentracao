@@ -80,4 +80,7 @@ console.log("stop ok");
   const v = E.view(S, S.g.spy); ok(v.g.loc == null, "lugar vazou para o espião"); let g = 0; while (S.phase === "game" && g++ < 3000) r.tick(20000); ok(S.phase === "final", "espião não acabou " + m); });
 ["mundo", "copas", "anos2000"].forEach(q => { const r = room(4, "quem", { qDeck: q, qVoltas: 3 }), S = r.S; ok(S.settings.qDeck === q && r.h({ t: "start" }, "p0"), "start quem " + q); ok(S.g.deck.every(c => c.n && c.club && c.nat), "craque incompleto"); ok(!JSON.stringify(E.view(S, S.g.guesser)).includes(JSON.stringify(S.g.ans.n)), "nome vazou " + q);
   ok(r.h({ t: "qguess", txt: S.g.ans.n }, S.g.guesser) !== false, "chute"); let g = 0; while (S.phase === "game" && g++ < 3000) r.tick(20000); ok(S.phase === "final", "quem não acabou " + q); });
+["copas", "anos2000"].forEach(d => E.cardPool(d).forEach(c => ok(c.pid && FOTOS.t[c.pid], "sem foto: " + c.n)));
+Object.keys(FOTO_P).forEach(w => ok(COD_POOLS.copas.concat(COD_POOLS.anos2000).some(x => x[0] === w) && FOTOS.t[FOTO_P[w]], "foto sem carta: " + w));
+{ const r = room(3, "quem", { qDeck: "anos2000" }); r.h({ t: "start" }, "p0"); ok(!E.view(r.S, r.S.g.guesser).g.ans, "foto vazou para quem adivinha"); }
 console.log("pacotes ok");

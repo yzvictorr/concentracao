@@ -27,6 +27,8 @@ Trocam as cartas e o visual, nunca as regras. O anfitrião escolhe na sala.
 | 🏆 **Copas do Mundo** | 97 cartas (heróis, mascotes, bolas, momentos) | 12 lugares | 111 craques: gols, jogos, gols por jogo, Copas disputadas e vencidas | Heróis das Copas |
 | 📼 **Anos 2000** | 95 cartas (penta, videogame, Orkut) | 12 lugares | não tem | 69 craques da década |
 
+As cartas de jogadores mostram a **foto** de cada um (Transfermarkt): os 111 das Copas, os 69 dos Anos 2000 e as 48 cartas de jogador do Olheiro. Os personagens da Várzea são inventados, então cada um tem uma **caricatura** desenhada pelo jogo. A lista de fotos fica em `tools/fotos_pacotes.json`.
+
 Os números das Copas são reais, até a final de 2026, tirados da [lista de artilheiros da Wikipédia](https://en.wikipedia.org/wiki/List_of_FIFA_World_Cup_top_goalscorers) (CC BY-SA). O baralho reúne quem fez 5 gols ou mais em Copas. Para mudar um pacote, edite `tools/gerar_pacotes.py` e rode `python3 tools/gerar_pacotes.py && python3 build.py`.
 
 ## ✋ Stop da Bola

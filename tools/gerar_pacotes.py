@@ -67,6 +67,8 @@ def score(r): return r[2] * 3 + r[5] * 7 + r[2] / r[3] * 5 + r[3] * .35 + r[4]
 rows.sort(key=lambda r: -score(r)); cartas = []
 for i, r in enumerate(rows):
     p = PAIS[r[1]]; cartas.append([NOMES.get(r[0], r[0]), p[0], r[2], r[3], r[4], r[5], [int(y) for y in r[7]], round(99 - i * .35)])
+FP = json.load(io.open(os.path.join(D, "fotos_pacotes.json"), encoding="utf-8")); FP.pop("_")
+for c in cartas: c.append(FP[c[0]][0])
 kits = {p[0]: p[2] for p in PAIS.values()}; flags = {p[0]: p[1] for p in PAIS.values() if p[1]}
 # ---- Várzea: personagens inventados: nome|posição|time|canelada|barriga|resenha|fôlego|atraso(min)|gols que jura ter feito ----
 TV = {"Meia Boca Juniors": ["b", "#0a2a6b", "#f7c600"], "Real Matismo": ["p", "#ffffff", "#7b3f8c"], "Barcelama": ["v", "#7a1f3d", "#6b4423"], "Inter de Limão": ["v", "#7cb518", "#111111"], "Unidos do Boteco": ["h", "#d0852a", "#111111"], "Ajax da Vila": ["c", "#ffffff", "#c8102e"], "Bayern de Monique": ["p", "#d0101b", "#ffffff"], "Borússia Dormindo": ["p", "#fde100", "#111111"]}
@@ -79,6 +81,8 @@ vz.sort(key=lambda x: -x[-1])
 # ---- Anos 2000: craques marcantes da década e um clube daquela fase ----
 A2 = """Ronaldinho Gaúcho|Barcelona|Brasil;Kaká|Milan|Brasil;Ronaldo Fenômeno|Real Madrid|Brasil;Adriano Imperador|Inter de Milão|Brasil;Robinho|Santos|Brasil;Rivaldo|Barcelona|Brasil;Cafu|Milan|Brasil;Roberto Carlos|Real Madrid|Brasil;Dida|Milan|Brasil;Rogério Ceni|São Paulo|Brasil;Marcos|Palmeiras|Brasil;Romário|Vasco|Brasil;Juninho Pernambucano|Olympique Lyon|Brasil;Alex|Cruzeiro|Brasil;Júlio César|Inter de Milão|Brasil;Lúcio|Bayern Munique|Brasil;Zé Roberto|Bayern Munique|Brasil;Maicon|Inter de Milão|Brasil;Daniel Alves|Barcelona|Brasil;Luís Fabiano|São Paulo|Brasil;Gilberto Silva|Arsenal|Brasil;Obina|Flamengo|Brasil;Vágner Love|Palmeiras|Brasil;Tevez|Corinthians|Argentina;Riquelme|Boca Juniors|Argentina;Crespo|Chelsea|Argentina;Zanetti|Inter de Milão|Argentina;Messi|Barcelona|Argentina;Mascherano|Liverpool|Argentina;Forlán|Atlético de Madrid|Uruguai;Petković|Flamengo|Sérvia;Zidane|Real Madrid|França;Henry|Arsenal|França;Vieira|Arsenal|França;Makélélé|Chelsea|França;Ribéry|Bayern Munique|França;Beckham|Manchester United|Inglaterra;Gerrard|Liverpool|Inglaterra;Lampard|Chelsea|Inglaterra;Rooney|Manchester United|Inglaterra;Owen|Liverpool|Inglaterra;Terry|Chelsea|Inglaterra;Buffon|Juventus|Itália;Totti|Roma|Itália;Del Piero|Juventus|Itália;Maldini|Milan|Itália;Pirlo|Milan|Itália;Gattuso|Milan|Itália;Cannavaro|Juventus|Itália;Figo|Real Madrid|Portugal;Cristiano Ronaldo|Manchester United|Portugal;Deco|Barcelona|Portugal;Raúl|Real Madrid|Espanha;Casillas|Real Madrid|Espanha;Puyol|Barcelona|Espanha;Xavi|Barcelona|Espanha;Iniesta|Barcelona|Espanha;Fernando Torres|Liverpool|Espanha;Ballack|Chelsea|Alemanha;Kahn|Bayern Munique|Alemanha;Van Nistelrooy|Manchester United|Holanda;Seedorf|Milan|Holanda;Robben|Chelsea|Holanda;Drogba|Chelsea|Costa do Marfim;Eto'o|Barcelona|Camarões;Shevchenko|Milan|Ucrânia;Nedvěd|Juventus|República Checa;Čech|Chelsea|República Checa;Ibrahimović|Inter de Milão|Suécia"""
 a2 = [x.split('|') for x in A2.split(';')]
+for c in a2: c.append(FP[c[0]][0])
+noTab = {w[0]: FP[w[0]][0] for w in COPAS + ANOS if w[0] in FP}  # palavras do Olheiro que são jogadores
 J = lambda o: json.dumps(o, ensure_ascii=False, separators=(',', ':'))
 out = "/* GERADO por tools/gerar_pacotes.py. Pacotes: Várzea, Copas do Mundo e Anos 2000. */\n"
 for nome, L_, k in (("varzea", VARZEA, "v"), ("copas", COPAS, "w"), ("anos2000", ANOS, "n")):
@@ -86,6 +90,7 @@ for nome, L_, k in (("varzea", VARZEA, "v"), ("copas", COPAS, "w"), ("anos2000",
     out += "COD_POOLS.%s = %s;\n" % (nome, J([[w[0], k, 0, w[1]] for w in L_]))
 for v in LOC.values(): assert all(len(x["r"]) == 8 for x in v)
 out += "const LOCAIS_P = %s;\nconst COPAS_C = %s;\nconst COPAS_KIT = %s;\nconst VARZEA_C = %s;\nconst VARZEA_KIT = %s;\nconst ANOS_C = %s;\nObject.assign(FLAG, Object.assign(%s, FLAG));\n" % (J(LOC), J(cartas), J(kits), J(vz), J(TV), J(a2), J(flags))
-out += 'if (typeof module !== "undefined") module.exports = { LOCAIS_P, COPAS_C, COPAS_KIT, VARZEA_C, VARZEA_KIT, ANOS_C };\n'
+out += "const FOTO_P = %s;\nObject.assign(FOTOS.t, Object.assign(%s, FOTOS.t));\n" % (J(noTab), J({str(v[0]): v[1] for v in FP.values()}))
+out += 'if (typeof module !== "undefined") module.exports = { LOCAIS_P, COPAS_C, COPAS_KIT, VARZEA_C, VARZEA_KIT, ANOS_C, FOTO_P };\n'
 io.open(os.path.join(D, "..", "src", "pacotes.js"), "w", encoding="utf-8", newline="\n").write(out)
 print(len(cartas), 'craques das Copas,', len(vz), 'da várzea,', len(a2), 'dos anos 2000')
