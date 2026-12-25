@@ -40,3 +40,8 @@ A resenha antes do jogo: cinco jogos de futebol num site só, para jogar online 
 - **Dois espiões** (opcional, 7 jogadores ou mais): eles não se conhecem. Se um for pego, o outro ganha 2 pontos por ter escapado.
 - **Locais da galera** (opcional): o anfitrião cria lugares próprios (o bar de sempre, a pelada de quinta) e joga com eles misturados aos do jogo, ou só com eles (pelo menos 6).
 - A carta secreta é uma credencial de estádio; o espião recebe a credencial preta.
+
+## ✨ Em todos os jogos
+- **Dicas** na primeira partida, para quem nunca jogou.
+- **Revanche** no fim da partida, sem precisar montar a sala de novo.
+- **Imagem do resultado** para mandar no WhatsApp, com o campeão, a classificação e os prêmios da partida.
