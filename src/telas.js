@@ -136,18 +136,9 @@ function posterArt(k) {
 function inviteView() {
   return `<section class="invwrap"><div class="card col play invcard" id="jogar"><span class="kick">Você foi convidado</span><h2>Sala <b class="num">${codeTxt(UI.invite)}</b></h2><label class="f" for="nm">Seu nome<input type="text" id="nm" maxlength="16" value="${esc(UI.name)}" placeholder="Ex.: Igão" autocomplete="off" enterkeyhint="go"></label><div class="f">Sua camisa${kitPicker(store("ar_av"), UI.name)}</div><input type="hidden" id="code" value="${esc(UI.invite)}"><button class="btn gold big" data-a="join">Entrar na sala</button><div class="err">${esc(UI.err)}</div><button class="btn sm ghost" data-a="noinv">Ver o jogo ou criar outra sala</button></div></section>`;
 }
-function homeView() {
-  if (UI.invite && !NET.code) return inviteView();
-  return `<section class="hero7"><div class="h7txt">
-      <span class="kick">A resenha antes do jogo</span>
-      <h1 class="hlogo" aria-label="Concentração">${MARCA}</h1>
-      <p>Véspera de jogo, todo mundo no hotel e ninguém com sono. Escolhe um dos quatro jogos abaixo, manda o link no grupo e cada um joga do próprio celular.</p>
-      <div class="row hcta"><a class="btn gold big" href="#jogar">Criar uma sala</a><button class="btn big" data-a="rules">Como funciona</button></div>
-      <div class="hstats"><div><b class="num">${CRAQUES.length + KINGS.length}</b><span>cartas de jogadores</span></div><div><b class="num">${STOP_CATS.length}</b><span>temas no Stop</span></div><div><b class="num">12</b><span>pessoas por sala</span></div></div></div>
-    <div class="h7art" aria-hidden="true"><div class="lamp"></div><div class="table">${[CRAQUES[1], CRAQUES[0], CRAQUES[3]].map((c, i) => `<div class="hc hc${i}">${cardHTML({ n: c[0], pid: c[16], club: c[1], cid: c[2], pos: c[3], age: c[4], nat: c[5], ovr: c[6], pot: c[7], val: c[8], tit: c[9], intl: 0, pe: c[10], ts: c[12], liga: c[13], ca: c[14], cb: c[15], code: i === 1 ? "ST" : ["2A", "", "5C"][i], st: i === 1 }, { only: "ovr" })}</div>`).join("")}</div></div></section>
-  <div class="posters">${Object.entries(MODES).map(([k, m]) => `<div class="poster p-${k}"><div class="p-art">${posterArt(k)}</div><div class="p-txt"><span class="kick">${m.tag}</span><b>${m.ic} ${m.n}</b><span>${m.d}</span></div></div>`).join("")}</div>
-  ${UI.invite ? `<div class="flash invite" style="margin-top:18px">${ico("casa")} Você foi convidado para a sala <b>${codeTxt(UI.invite)}</b>. Coloque seu nome e clique em <b>Entrar</b>.</div>` : ""}
-  <div class="card col play" id="jogar" style="margin-top:22px">
+// cartão de criar/entrar na sala, usado pela página inicial
+function playCard() {
+  return `<div class="card col play" id="jogar">
     <div class="row"><span class="pi">${ico("casa")}</span><div><h3>Entrar na concentração</h3><span class="muted small">Crie uma sala, mande o link e escolham o jogo lá dentro.</span></div></div>
     <div class="grid2"><label class="f" for="nm">Seu nome<input type="text" id="nm" maxlength="16" value="${esc(UI.name)}" placeholder="Ex.: Igão" autocomplete="off"></label>
     <div class="f">Sua camisa${kitPicker(store("ar_av"), UI.name)}</div></div>
@@ -155,6 +146,14 @@ function homeView() {
     ${rooms().length ? `<div class="row"><span class="small muted">Voltar para:</span>${rooms().slice(0, 3).map(r => `<button class="btn sm" data-a="rejoin" data-k="${esc(r.code)}">Sala ${codeTxt(r.code)}</button>`).join("")}</div>` : ""}`
     : `<div class="warn">O servidor das salas ainda não foi configurado nesta versão (arquivo <b>config.js</b>).</div>`}
     <div class="err">${esc(UI.err)}</div></div>`;
+}
+function homeView() {
+  if (UI.invite && !NET.code) return inviteView();
+  const M = Object.entries(MODES), n = M.length;
+  return `<section class="hm hm-cc"><div class="hmfelt"><h1 class="hlogo" aria-label="Concentração">${MARCA}</h1>
+      <p>Véspera de jogo, todo mundo no hotel e ninguém com sono. Mandem o link no grupo e escolham uma carta da mesa.</p>
+      <div class="hmdeal">${M.map(([k, m], i) => `<article class="hmdc p-${k}" style="--i:${i};--r:${((i - (n - 1) / 2) * 2.6).toFixed(1)}deg;--y:${Math.round(Math.abs(i - (n - 1) / 2) ** 2 * 5)}px"><div class="p-art" aria-hidden="true">${posterArt(k)}</div><h2>${m.n}</h2><p>${m.d}</p></article>`).join("")}</div></div>
+    <div class="hmkeyrow">${playCard()}<div class="howto"><h2>Uma sala, a noite toda</h2><p>O anfitrião escolhe o jogo lá dentro. Quando a partida acaba, vocês voltam para a mesma sala e puxam outra carta, sem mandar link de novo.</p><div class="row hbt"><button class="btn" data-a="rules">Regras de cada jogo</button></div></div></div></section>`;
 }
 
 /* ---------- sala de espera ---------- */
@@ -322,7 +321,7 @@ function finalView() {
   const w = S.win, isTeam = w.team != null;
   const title = isTeam ? `Time ${TEAM[w.team].n}` : w.pid ? `${AV(pl(w.pid))} ${esc(pl(w.pid).name)}` : "Fim de jogo";
   const pod = !isTeam && w.rank.length ? `<div class="pod7">${[1, 0, 2].filter(i => w.rank[i]).map(i => { const r = w.rank[i], p = pl(r.pid); return `<div class="pd p${i}" style="--c:${p.color}"><span class="pdav">${AV(p)}</span><b>${esc(p.name)}</b><span class="num">${r.pts} ${w.mode === "trunfo" ? "cartas" : "pts"}</span><div class="blk num">${i + 1}º</div></div>`; }).join("")}</div>` : "";
-  return `<section class="champ2" style="--c:${isTeam ? TEAM[w.team].c : w.pid ? pl(w.pid).color : "#f7c948"}"><div class="champtf">${trofeu3d(trofeuDe())}</div><span class="kick">${MODES[w.mode].ic} ${MODES[w.mode].n}</span><h1>${title}</h1><p>${esc(w.reason)}</p></section>${!isTeam && S.g ? timelineHTML(S.g.tl, { title: w.mode === "trunfo" ? "Cartas na mão de cada um" : "Pontos rodada a rodada" }) : ""}
+  return `<section class="champ2" style="--c:${isTeam ? TEAM[w.team].c : w.pid ? pl(w.pid).color : "#f7c948"}"><div class="champtf">${trofeu3d(trofeuDe())}</div><span class="kick">${MODES[w.mode].ic} ${MODES[w.mode].n}</span><h1>${title}</h1><p>${esc(w.reason)}</p></section>${shareTop()}${!isTeam && S.g ? timelineHTML(S.g.tl, { title: w.mode === "trunfo" ? "Cartas na mão de cada um" : "Pontos rodada a rodada" }) : ""}
   ${pod}
   ${isTeam && S.g && S.g.words ? `<div class="card col"><h3>O tabuleiro</h3><div class="ogrid iscap">${S.g.words.map((w, i) => { const k = S.g.key[i], typ = WK[S.g.wk[i]] || WK.t; return `<div class="oc t-${S.g.wk[i] || "t"} key ${["r", "b", "n", "x"][k]} ${S.g.open[i] ? "" : "dim"}"><div class="oc-top"><span>${typ[0]}</span>${typ[1]}</div><div class="oc-med">${S.g.wc[i] ? crestImg(S.g.wc[i], "oc-cr") : `<span class="oc-ic">${typ[0]}</span>`}</div><div class="oc-name"><span>${esc(w)}</span></div><span class="oc-key">${["Vermelho", "Azul", "Torcedor", "Gol contra"][k]}</span></div>`; }).join("")}</div></div>` : ""}
   ${isTeam ? `<div class="grid2 ${nTeams() === 3 ? "g3" : ""}">${teamIdx().map(tm => `<div class="card col" style="border-color:${TEAM[tm].c}"><h3>Time ${TEAM[tm].n} ${tm === w.team ? "🏆" : ""}</h3><div class="people">${S.players.filter(p => p.team === tm).map(p => `<div>${tag(p.pid, p.cap ? " 🔎" : "")}</div>`).join("")}</div></div>`).join("")}</div>`
