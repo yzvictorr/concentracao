@@ -529,34 +529,13 @@ if (typeof SFX !== "undefined") {
   SFX.turn = () => { SOM.trill(2650, 0.16, 0.06); if (old.turn) setTimeout(old.turn, 120); };
   if (old.win) SFX.win = () => { SOM.noise(3.2, 650, 0.2, 0, 0.5); SOM.trill(2650, 0.25, 0.08, 0.1); SOM.trill(2650, 0.25, 0.08, 0.45); SOM.trill(2650, 0.8, 0.08, 0.8); old.win(); };
 }
-/* ---------- vibração no celular (segue o botão de som) e vinheta de campeão ---------- */
+/* ---------- vibração no celular (segue o botão de som) ---------- */
 function buzz(p) { try { if (!UI.mute && navigator.vibrate) navigator.vibrate(p); } catch (e) { } }
 (function () {
   if (typeof SFX === "undefined") return;
   const W = { turn: [70, 50, 70], round: [60], win: [120, 60, 120, 60, 240], goal: [90, 40, 90], bad: [180], take: [60, 30, 60] };
   Object.keys(W).forEach(k => { const f = SFX[k]; if (typeof f === "function") SFX[k] = function () { buzz(W[k]); return f.apply(this, arguments); }; });
 })();
-const VIN = { seen: null };
-function vinCamp() {
-  if (typeof S === "undefined" || !S || S.phase !== "final" || !S.win) return;
-  const w = S.win, key = (S.code || "") + ":" + (w.t || w.reason || "");
-  if (VIN.seen === key) return; VIN.seen = key;
-  if (w.t && Date.now() - w.t > 20000) return; // quem chegou depois não vê a vinheta
-  const p = w.pid && S.players ? S.players.find(x => x.pid === w.pid) : null;
-  const team = w.team != null && typeof TEAM !== "undefined" ? TEAM[w.team] : null;
-  const mine = (p && p.pid === MYPID) || (team && S.players && S.players.some(x => x.pid === MYPID && x.team === w.team));
-  const name = p ? p.name : team ? "Time " + team.n : "Fim de jogo";
-  const cols = ["var(--acc)", "var(--acc2)", "#ffffff", "var(--acc)"];
-  let conf = ""; for (let i = 0; i < 70; i++) conf += `<i style="left:${Math.random() * 100}%;background:${cols[i % 4]};animation-delay:${(Math.random() * 1.2).toFixed(2)}s;animation-duration:${(2.2 + Math.random() * 1.6).toFixed(2)}s;--r:${Math.round(Math.random() * 720 - 360)}deg;width:${6 + Math.round(Math.random() * 6)}px"></i>`;
-  const el = document.createElement("div"); el.className = "vinheta";
-  el.innerHTML = `<div class="vin-conf">${conf}</div><div class="vin-in"><span class="vin-k">${mine ? "Você é o campeão!" : "Fim de jogo"}</span><div class="vin-kit">${p && typeof AV === "function" ? AV(p) : "🏆"}</div><b class="vin-n">${esc(name)}</b><span class="vin-r">${esc(w.reason || "")}</span><span class="vin-tap">toque para ver o resultado</span></div>`;
-  document.body.appendChild(el);
-  buzz([120, 60, 120, 60, 300]);
-  const close = () => { el.classList.add("out"); setTimeout(() => el.remove(), 500); };
-  el.onclick = close; setTimeout(close, 4200);
-}
-setInterval(vinCamp, 400);
-
 /* tarja de TV: "sua vez", "começou" */
 function tarja(txt, sub) {
   const el = document.createElement("div"); el.className = "tarja";
@@ -734,15 +713,6 @@ function trofeu3d(o) {
     ${front ? `<div class="tf-med">${o.img ? `<img src="${o.img}" alt="">` : o.html || ""}</div>` : ""}</div>`;
   return `<div class="tf" style="--c:${o.c || "var(--acc)"}"><div class="tf-glow"></div><div class="tf-rot">${sl}${face(true)}${face(false)}</div><div class="tf-sh"></div></div>`;
 }
-// coloca o troféu na vinheta de campeão (os jogos que têm a vinheta)
-(function () {
-  try {
-    if (typeof vinCamp !== "function") return;
-    const mo = new MutationObserver(() => { const k = document.querySelector(".vinheta .vin-kit:not(.tfok)"); if (!k) return; k.classList.add("tfok"); let o = {}; try { o = typeof trofeuDe === "function" ? trofeuDe() || {} : { html: k.innerHTML }; } catch (e) { o = { html: k.innerHTML }; } if (!o.img && !o.html) o.html = k.innerHTML; k.innerHTML = trofeu3d(o); });
-    mo.observe(document.body, { childList: true });
-  } catch (e) { }
-})();
-
 /* ---- sala de espera viva: quem chega entra com animação; contagem regressiva quando a partida começa ---- */
 SHOW.seenP = new Set(); SHOW.ph = null;
 (function () {
@@ -1014,7 +984,7 @@ function TV_WATCH() {
   const G = S.g;
   if (S.phase === "final" && S.win) {
     const W = S.win, p = W.pid && S.players.find(x => x.pid === W.pid), R = (W.rank || []).map(r => S.players.find(x => x.pid === r.pid)).filter(Boolean);
-    return { key: "fin" + (S.code || "") + (W.t || ""), kick: "Fim de jogo", title: p ? p.name : (W.reason || "Fim!"), color: p ? p.color : "#f7c948", sub: p ? W.reason : "", items: R.filter(x => !p || x.pid !== p.pid).slice(0, 3).map((x, k) => ({ n: x.name, s: `${x.pts || 0} pts`, c: x.color })), confetti: 140 };
+    return { key: "fin" + (S.code || "") + (W.t || ""), kick: "Fim de jogo", title: p ? p.name : (W.reason || "Fim!"), color: p ? p.color : "#f7c948", sub: p ? W.reason : "", items: R.filter(x => !p || x.pid !== p.pid).slice(0, 3).map((x, k) => ({ n: x.name, s: `${x.pts || 0} pts`, c: x.color })), confetti: 140, mom: itens => momTitulo(Object.assign({ itens: W.team != null ? S.players.filter(x => x.team === W.team).slice(0, 6).map(x => ({ n: x.name, c: x.color })) : itens }, W.mode ? { kick: "Campeão no " + MODES[W.mode].n } : null)) };
   }
   if (S.phase === "game" && G && G.kind === "espiao" && G.step === "reveal" && G.res) {
     const ids = G.spyIds || (G.spy ? [G.spy] : []), sp = ids.map(id => S.players.find(x => x.pid === id)).filter(Boolean);
@@ -1037,12 +1007,12 @@ function TV_WATCH() {
     document.body.appendChild(el);
     el.addEventListener("click", close);
     const cnt = el.querySelector(".tv-count span"), noCount = D.count === false;
-    const go = () => { el && el.classList.add("show"); try { if (typeof SFX !== "undefined") { if (D.tone === "bad" && SFX.bad) SFX.bad(); else if (SFX.win) SFX.win(); } } catch (e) { } if (typeof confetti === "function" && D.confetti) try { confetti(D.confetti); } catch (e) { } };
+    const go = () => { if (D.mom && D.mom(D.items)) return close(); /* a cena grande entra no lugar do resultado */ el && el.classList.add("show"); try { if (typeof SFX !== "undefined") { if (D.tone === "bad" && SFX.bad) SFX.bad(); else if (SFX.win) SFX.win(); } } catch (e) { } if (typeof confetti === "function" && D.confetti) try { confetti(D.confetti); } catch (e) { } };
     if (noCount) go(); else { [3, 2, 1].forEach((n, k) => tmo.push(setTimeout(() => { if (!el) return; cnt.textContent = n; cnt.parentNode.classList.remove("pop"); void cnt.offsetWidth; cnt.parentNode.classList.add("pop"); try { if (typeof SFX !== "undefined" && SFX.tick) SFX.tick(); } catch (e) { } }, k * 650))); tmo.push(setTimeout(go, 1950)); }
     tmo.push(setTimeout(close, (noCount ? 0 : 1950) + 3800 + (D.items || []).length * 650));
   }
   window.tvShow = show;
-  setInterval(() => { if (busy || typeof TV_WATCH !== "function") return; let D = null; try { D = TV_WATCH(); } catch (e) { D = null; } if (!D || !D.key || shown[D.key]) return; shown[D.key] = 1; try { sessionStorage.setItem("tv_seen", JSON.stringify(shown)); } catch (e) { } show(D); }, 500);
+  setInterval(() => { if (busy || MOM.el || typeof TV_WATCH !== "function") return; let D = null; try { D = TV_WATCH(); } catch (e) { D = null; } if (!D || !D.key || shown[D.key]) return; shown[D.key] = 1; try { sessionStorage.setItem("tv_seen", JSON.stringify(shown)); } catch (e) { } show(D); }, 500);
 })();
 /* ==== TV END ==== */
 /* EMO START · troca emojis por ícones desenhados (mesmo traço dos ícones do jogo); bandeiras viram imagem */

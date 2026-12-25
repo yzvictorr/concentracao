@@ -14,7 +14,7 @@ for d in ('docs', 'server'):
     os.makedirs(os.path.join(D, d), exist_ok=True)
 site = (src('head.html') + '<style>' + src('style.css') + '\n' + src('conc.css') + '</style></head><body>\n'
         + '<div id="app">' + BOOT + '</div><div id="toast" class="toast" role="status"></div>\n'
-        + '<script src="config.js"></script>\n<script>\n' + dados + '\n' + src('telas.js') + '\n' + src('app.js') + '\n</script></body></html>\n')
+        + '<script src="config.js"></script>\n<script>\n' + dados + '\n' + src('telas.js') + '\n' + src('app.js') + '\n' + src('momento.js') + '\n</script></body></html>\n')
 open(os.path.join(D, 'docs', 'index.html'), 'w', encoding='utf-8').write(site)
 cfg = os.path.join(D, 'docs', 'config.js')
 if not os.path.exists(cfg):

@@ -58,4 +58,5 @@ Os números das Copas são reais, até a final de 2026, tirados da [lista de art
 ## ✨ Em todos os jogos
 - **Dicas** na primeira partida, para quem nunca jogou.
 - **Revanche** no fim da partida, sem precisar montar a sala de novo.
+- **Cenas de tela cheia** para o título e para o gol contra do Olheiro. Um toque pula.
 - **Imagem do resultado** para mandar no WhatsApp, com o campeão, a classificação e os prêmios da partida.
