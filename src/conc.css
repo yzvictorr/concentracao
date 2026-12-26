@@ -1011,3 +1011,8 @@ html #app .card .dk7:is(.dk-varzea,.dk-copas,.dk-anos2000) :is(b,b span,small):n
 .tc-ph .cara{width:100%;height:100%;display:block}.dk7a i svg.cara{width:100%;height:100%;border-radius:6px}
 @media (max-width:600px){.tc4.compact.pk-varzea .tc-ovr span{font-size:11px;letter-spacing:0}}
 /* ==== /pacotes ==== */
+
+/* retrato desenhado (lendas sem foto pública) */
+.oc-des{display:block;width:62px;height:62px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 3px color-mix(in srgb,var(--tc) 55%,#fff),0 4px 10px rgba(0,0,0,.22)}.oc-des .cara{width:100%;height:100%;display:block}
+@media (max-width:640px){.oc-des{width:40px;height:40px}}
+.oc-ph.rec{display:block;overflow:hidden}.oc-ph.rec img{position:absolute;height:auto;max-width:none;display:block}.oc-med:not(.has-ph) .oc-ph.rec:empty{display:none}

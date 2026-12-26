@@ -15,7 +15,8 @@ A resenha antes do jogo: cinco jogos de futebol num site só, para jogar online 
 
 ## 🔎 Olheiro
 - Dois times (Vermelho e Azul), cada um com um olheiro. Mínimo de 2 pessoas por time. Cada um escolhe o seu time, ou o anfitrião aperta **Sortear os times**.
-- As cartas de jogadores mostram a foto do jogador (com o escudo do clube).
+- As cartas de jogadores mostram a foto do jogador (com o escudo do clube), e as de lendas também: 348 das 349 têm foto. Só Sérgio Ricardo ainda usa um retrato desenhado.
+- Fotos do Wikimedia Commons, recortadas no rosto: Neto (Ricardo Stuckert/PR e tales.ebner, CC BY 3.0 BR), Barbosa (acervo do C.R. Vasco da Gama, domínio público), Castilho e Obdulio Varela (domínio público).
 - 9 modos de tabuleiro: Tudo misturado, Futebol brasileiro, Futebol internacional, Lendas, Resenha (gírias e jogadas) e Kings League (jogadores, presidentes e times da Kings do mundo todo), além dos pacotes Várzea, Copas do Mundo e Anos 2000.
 - O olheiro dá uma dica de uma palavra e um número. Tocar numa carta só marca (o time vê quem marcou). Para chutar, aperte **Virar carta**. Dá para chutar até número + 1 cartas.
 - Errou para o outro time ou num torcedor: passa a vez. Achou o **GOL CONTRA**: perde na hora.

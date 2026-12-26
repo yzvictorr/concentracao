@@ -83,6 +83,13 @@ A2 = """Ronaldinho Gaúcho|Barcelona|Brasil;Kaká|Milan|Brasil;Ronaldo Fenômeno
 a2 = [x.split('|') for x in A2.split(';')]
 for c in a2: c.append(FP[c[0]][0])
 noTab = {w[0]: FP[w[0]][0] for w in COPAS + ANOS if w[0] in FP}  # palavras do Olheiro que são jogadores
+# lendas do Olheiro: nome -> foto (fotos_lendas.json, conferido por país e idade) mais os que já estavam nos pacotes
+FL = json.load(io.open(os.path.join(D, "fotos_lendas.json"), encoding="utf-8")); _c = io.open(os.path.join(D, "..", "src", "cartas.js"), encoding="utf-8").read()
+_i = _c.index("COD_POOLS"); _p = json.JSONDecoder().raw_decode(_c[_c.index("{", _i):])[0]; LEN = [w[0] for w in _p["lendas"]]
+for n in LEN:
+    v = FP.get(n) or FL.get(n)
+    if v: noTab[n] = v[0]
+SEM = [n for n in LEN if n not in noTab]; print(len(LEN), "lendas,", len(SEM), "sem foto:", ", ".join(SEM))
 J = lambda o: json.dumps(o, ensure_ascii=False, separators=(',', ':'))
 out = "/* GERADO por tools/gerar_pacotes.py. Pacotes: Várzea, Copas do Mundo e Anos 2000. */\n"
 for nome, L_, k in (("varzea", VARZEA, "v"), ("copas", COPAS, "w"), ("anos2000", ANOS, "n")):
@@ -90,7 +97,7 @@ for nome, L_, k in (("varzea", VARZEA, "v"), ("copas", COPAS, "w"), ("anos2000",
     out += "COD_POOLS.%s = %s;\n" % (nome, J([[w[0], k, 0, w[1]] for w in L_]))
 for v in LOC.values(): assert all(len(x["r"]) == 8 for x in v)
 out += "const LOCAIS_P = %s;\nconst COPAS_C = %s;\nconst COPAS_KIT = %s;\nconst VARZEA_C = %s;\nconst VARZEA_KIT = %s;\nconst ANOS_C = %s;\nObject.assign(FLAG, Object.assign(%s, FLAG));\n" % (J(LOC), J(cartas), J(kits), J(vz), J(TV), J(a2), J(flags))
-out += "const FOTO_P = %s;\nObject.assign(FOTOS.t, Object.assign(%s, FOTOS.t));\n" % (J(noTab), J({str(v[0]): v[1] for v in FP.values()}))
+out += "const FOTO_P = %s;\nObject.assign(FOTOS.t, Object.assign(%s, FOTOS.t));\n" % (J(noTab), J({str(v[0]): v[1] for v in list(FL.values()) + list(FP.values())}))
 out += 'if (typeof module !== "undefined") module.exports = { LOCAIS_P, COPAS_C, COPAS_KIT, VARZEA_C, VARZEA_KIT, ANOS_C, FOTO_P };\n'
 io.open(os.path.join(D, "..", "src", "pacotes.js"), "w", encoding="utf-8", newline="\n").write(out)
 print(len(cartas), 'craques das Copas,', len(vz), 'da várzea,', len(a2), 'dos anos 2000')

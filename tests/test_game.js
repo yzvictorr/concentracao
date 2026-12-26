@@ -81,6 +81,7 @@ console.log("stop ok");
 ["mundo", "copas", "anos2000"].forEach(q => { const r = room(4, "quem", { qDeck: q, qVoltas: 3 }), S = r.S; ok(S.settings.qDeck === q && r.h({ t: "start" }, "p0"), "start quem " + q); ok(S.g.deck.every(c => c.n && c.club && c.nat), "craque incompleto"); ok(!JSON.stringify(E.view(S, S.g.guesser)).includes(JSON.stringify(S.g.ans.n)), "nome vazou " + q);
   ok(r.h({ t: "qguess", txt: S.g.ans.n }, S.g.guesser) !== false, "chute"); let g = 0; while (S.phase === "game" && g++ < 3000) r.tick(20000); ok(S.phase === "final", "quem não acabou " + q); });
 ["copas", "anos2000"].forEach(d => E.cardPool(d).forEach(c => ok(c.pid && FOTOS.t[c.pid], "sem foto: " + c.n)));
-Object.keys(FOTO_P).forEach(w => ok(COD_POOLS.copas.concat(COD_POOLS.anos2000).some(x => x[0] === w) && FOTOS.t[FOTO_P[w]], "foto sem carta: " + w));
+Object.keys(FOTO_P).forEach(w => ok(COD_POOLS.copas.concat(COD_POOLS.anos2000, COD_POOLS.lendas).some(x => x[0] === w) && FOTOS.t[FOTO_P[w]], "foto sem carta: " + w));
+ok(COD_POOLS.lendas.filter(x => FOTO_P[x[0]]).length >= 340, "lendas sem foto demais");
 { const r = room(3, "quem", { qDeck: "anos2000" }); r.h({ t: "start" }, "p0"); ok(!E.view(r.S, r.S.g.guesser).g.ans, "foto vazou para quem adivinha"); }
 console.log("pacotes ok");
