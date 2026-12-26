@@ -60,3 +60,6 @@ Os números das Copas são reais, até a final de 2026, tirados da [lista de art
 - **Revanche** no fim da partida, sem precisar montar a sala de novo.
 - **Cenas de tela cheia** para o título e para o gol contra do Olheiro. Um toque pula.
 - **Imagem do resultado** para mandar no WhatsApp, com o campeão, a classificação e os prêmios da partida.
+
+## Logo
+Uma placa de hotel antigo em verde e dourado, com as cartas em leque e o ás de bola. O desenho fica em `src/app.js` (`MARCA` e `LOGO`) e os ícones em `src/icons/` e `docs/`.
