@@ -121,7 +121,7 @@ function topBar() {
   const mob = isMobile();
   const code = S ? `<span class="chip">${mob ? "" : "Sala "}<b>${codeTxt(S.code)}</b>${mob ? "" : `<button class="btn sm ghost icb" data-a="copy">${ic("link")} Link</button>`}</span>` : "";
   const mode = S && S.phase !== "lobby" && S.g ? `<span class="chip mchip">${MODES[S.g.kind].ic} ${mob ? "" : MODES[S.g.kind].n}</span>` : "";
-  return `<header class="top"><div class="wrap"><div class="brand" data-a="home">${LOGO}${S && mob ? "" : `<span class="bname">Concentração</span>`}</div>${code}${mode}<span class="spacer"></span>
+  return `<header class="top"><div class="wrap"><div class="brand" data-a="home">${LOGO}${S && mob ? "" : `<span class="bname">Concentração</span>`}</div>${centralBt()}${code}${mode}<span class="spacer"></span>
     ${thmBtn()}<button class="btn sm ghost icb ${UI.streamer ? "on" : ""}" data-a="streamer" title="Modo streamer (esconde o código da sala)">${ico(UI.streamer ? "olhox" : "olho")}</button><button class="btn sm ghost icb" data-a="mute">${ic(UI.mute ? "mute" : "sound")}</button><button class="btn sm ghost icb" data-a="rules">${ic("help")}${mob ? "" : " Regras"}</button>
     ${S ? `<button class="btn sm ${UI.leaveAsk ? "red" : "ghost"} icb" data-a="leave">${ic("exit")}${UI.leaveAsk ? " Sair mesmo?" : mob ? "" : " Sair"}</button>` : ""}</div></header>`;
 }

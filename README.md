@@ -4,6 +4,8 @@ A resenha antes do jogo: cinco jogos de futebol num site só, para jogar online 
 
 🌐 **Jogar:** https://concentracao-jogo.vercel.app
 
+🧱 **Todos os jogos da turma:** https://central-da-resenha.vercel.app (o botão no topo da página inicial leva até lá)
+
 ## 🃏 Super Trunfo
 - Cartas com dados de verdade: overall, partidas oficiais, gols, assistências, títulos, valor de mercado e altura. Cada carta mostra a foto do jogador, o escudo, a bandeira, a liga, a camisa do clube e a prateleira de títulos. As fotos da Kings League vêm do [Kings League Scout](https://klscout.netlify.app/).
 - 9 baralhos: Craques do mundo, Brasileirão, Brasileiros, Promessas, Premier League, Sul-Americanos e **Kings League** (overall, ataque, defesa, decisivo, partidas, gols e altura), **Copas do Mundo** e **Várzea** (veja os pacotes).
